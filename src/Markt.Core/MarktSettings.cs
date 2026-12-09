@@ -48,6 +48,9 @@ public sealed record MarktSettings
     /// </summary>
     public bool TrackOffline { get; init; } = true;
 
+    /// <summary>Look for a new version of Markt on GitHub now and then (about every 12 hours while Markt runs). Nothing else is sent.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+
     /// <summary>"Lock the window size" (Notifications page): the window keeps the size it had when this was switched on and cannot be resized or maximised.</summary>
     public bool LockWindowSize { get; init; }
     public int LockedWindowWidth { get; init; }

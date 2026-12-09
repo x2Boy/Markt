@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0
+- Installer and automatic updates (Velopack, GitHub Releases): About > Updates shows when a new version is available and "Update and restart" installs it. "Check for updates" on the General page switches the background check off.
+- New `Program.cs` entry point (needed by the updater), `build/release.ps1`, `docs/RELEASING.md`.
+
 ## 0.16.5
 - Fix: jumping to the end of a movie and closing PotPlayer could still mark it watched the next time (PotPlayer reopens at the end, and that position counted as "already played"). Markt now keeps a small record of the time really played per item (`played.json`) and only that counts toward "Counts as watched after".
 

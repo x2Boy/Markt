@@ -11,7 +11,7 @@ Markt watches what you play in **PotPlayer**, works out which movie or episode i
 - Keeps a History page where you can mark something as watched, or undo it.
 - Notes videos you watched while Trakt could not be reached, and asks you afterwards whether to record them.
 - Ignores short looks, tiny clips and videos you only skipped through, if you choose.
-- Runs only while PotPlayer runs. No account of ours, no server, no tracking: it talks only to Trakt.
+- Runs only while PotPlayer runs. No account of ours, no server, no tracking: it talks to Trakt, and to GitHub to look for a new version (you can switch that off).
 
 ## Install
 Windows 10 (1809 or later) or Windows 11, 64-bit.

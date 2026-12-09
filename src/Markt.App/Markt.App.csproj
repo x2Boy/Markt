@@ -23,6 +23,10 @@
 
     <!-- The Markt icon (Assets\Markt.ico, made from the "main logo" picture). -->
     <ApplicationIcon>Assets\Markt.ico</ApplicationIcon>
+
+    <!-- Our own Main (Program.cs), so the updater can answer the installer before the window starts. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <StartupObject>Markt.App.Program</StartupObject>
   </PropertyGroup>
 
   <!-- the pictures the program loads at run time (icon, title-bar symbol, GitHub mark, coin logos) are copied next to it -->
@@ -37,6 +41,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup>

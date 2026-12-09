@@ -358,6 +358,11 @@
                                                 Glyph="&#xE740;">
                                     <ToggleSwitch x:Name="LockSizeToggle" OnContent="Locked" OffContent="Off" Toggled="Notifications_Toggled" />
                                 </ctl:SettingRow>
+                                <ctl:SettingRow Header="Check for updates"
+                                                Description="Looks on GitHub for a new version of Markt now and then. Nothing about you is sent."
+                                                Glyph="&#xE895;">
+                                    <ToggleSwitch x:Name="UpdateCheckToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
                                 <ctl:SettingRow Header="Dashboard picture"
                                                 Description="The season poster, zoomed to fill the Dashboard card, or a wide picture of the show or movie."
                                                 Glyph="&#xE8B9;">
@@ -512,9 +517,11 @@
                                                 Glyph="&#xE77B;">
                                     <Button x:Name="TraktProfileButton" Content="Open my profile" Click="TraktProfile_Click" />
                                 </ctl:SettingRow>
-                                <ctl:SettingRow Header="Updates"
-                                                Description="Automatic updates will come with the installer. Until then a new version is a zip file you extract over the old one."
-                                                Glyph="&#xE895;" />
+                                <ctl:SettingRow x:Name="UpdateRow" Header="Updates"
+                                                Description="Markt looks for a new version on GitHub and installs it when you press the button."
+                                                Glyph="&#xE895;">
+                                    <Button x:Name="UpdateButton" Content="Check for updates" Click="UpdateButton_Click" />
+                                </ctl:SettingRow>
 
                                 <Expander x:Name="SupportExpander" Margin="0,12,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                                     <Expander.Header>

@@ -34,6 +34,10 @@ public sealed partial class MainWindow : Window
     private readonly bool _startedInTray;   // started by the launcher: hidden until the person opens it
     private bool _loading = true;   // true while controls are being filled in, so that does not count as the user changing them
     private TrayIcon? _tray;
+    private readonly Updater _updater = new();
+    private enum UpdateStep { Check, Install, Releases }
+    private UpdateStep _updateStep = UpdateStep.Check;
+    private bool _updateBusy;
     private IdentifyCoordinator? _identify;
     private OfflineConfirmCoordinator? _offlineConfirm;
     private ToastWindow? _toast;
@@ -67,6 +71,8 @@ public sealed partial class MainWindow : Window
 
         _settings = _store.Load() with { ShowArtwork = true };   // posters and the profile picture are always on
         VersionText.Text = "Version " + AppInfo.Version;
+        ShowUpdateIdle();
+        _ = AutoCheckForUpdatesAsync();
         BuildDonationList();
         GitHubButton.IsEnabled = AppInfo.RepositoryUrl.Length > 0;
         ToolTipService.SetToolTip(GitHubButton, AppInfo.RepositoryUrl.Length > 0 ? AppInfo.RepositoryUrl : "Available once the project is published");
@@ -975,6 +981,7 @@ public sealed partial class MainWindow : Window
         ShortLookBox.IsEnabled = _settings.IgnoreShortLooks;
         OfflineToggle.IsOn = _settings.TrackOffline;
         LockSizeToggle.IsOn = _settings.LockWindowSize;
+        UpdateCheckToggle.IsOn = _settings.CheckForUpdates;
         NotificationsToggle.IsOn = _settings.ShowNotifications;
         CloseToTrayToggle.IsOn = _settings.CloseToTray;
         var notifyOnly = IdentifyModes.Normalize(_settings.IdentifyMode) == IdentifyModes.Notify;
@@ -1025,6 +1032,7 @@ public sealed partial class MainWindow : Window
         _settings = _settings with
         {
             LockWindowSize = locking,
+            CheckForUpdates = UpdateCheckToggle.IsOn,
             LockedWindowWidth = lockWidth,
             LockedWindowHeight = lockHeight,
             MinimumMinutes = Number(MinMinutesBox, 15),
@@ -1480,6 +1488,117 @@ public sealed partial class MainWindow : Window
             if (changed) ShellNotify.AssociationsChanged();
         }
         catch (Exception ex) { AddLog("Open with: " + ex.Message); }
+    }
+
+    // ---- updates (About page) ----
+
+    private const string UpdateDefaultText = "Markt looks for a new version on GitHub and installs it when you press the button.";
+
+    /// <summary>The Updates row has one line of explanation; what is happening now replaces it (empty brings the default back).</summary>
+    private void SetUpdateText(string text) => UpdateRow.Description = string.IsNullOrEmpty(text) ? UpdateDefaultText : text;
+
+    private void ShowUpdateIdle()
+    {
+        if (_updater.CanUpdate)
+        {
+            _updateStep = UpdateStep.Check;
+            UpdateButton.Content = "Check for updates";
+            SetUpdateText("");
+        }
+        else
+        {
+            _updateStep = UpdateStep.Releases;
+            UpdateButton.Content = "Open the releases page";
+            SetUpdateText("This copy was not set up by the installer, so it cannot update itself.");
+        }
+    }
+
+    /// <summary>Looks once a little after start, then about every 12 hours, while Markt runs and the setting is on.</summary>
+    private async Task AutoCheckForUpdatesAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(45), _cts.Token);
+            while (!_cts.IsCancellationRequested)
+            {
+                if (_settings.CheckForUpdates && _updater.CanUpdate && _updateStep == UpdateStep.Check) await CheckForUpdateAsync(manual: false);
+                await Task.Delay(TimeSpan.FromHours(12), _cts.Token);
+            }
+        }
+        catch (OperationCanceledException) { /* closing */ }
+    }
+
+    private async Task CheckForUpdateAsync(bool manual)
+    {
+        if (_updateBusy) return;
+        _updateBusy = true;
+        UpdateButton.IsEnabled = false;
+        try
+        {
+            if (manual) SetUpdateText("Looking...");
+            var version = await _updater.CheckAsync();
+            if (version is null)
+            {
+                _updateStep = UpdateStep.Check;
+                UpdateButton.Content = "Check for updates";
+                if (manual) SetUpdateText("You have the newest version.");
+                return;
+            }
+            _updateStep = UpdateStep.Install;
+            UpdateButton.Content = "Update and restart";
+            SetUpdateText($"Version {version} is available.");
+            AddLog($"A new version of Markt is available: {version}.");
+            if (!manual)
+                ShowToast(new UserNotification(NotificationKind.Info, "A new version of Markt is available", $"Version {version}",
+                    new[] { "Open About and press Update and restart." }, DisplaySeconds: 8), force: true);
+        }
+        catch (Exception ex)
+        {
+            if (manual) SetUpdateText("Could not look for updates: " + ex.Message);
+            AddLog("Update check failed: " + ex.Message);
+        }
+        finally
+        {
+            _updateBusy = false;
+            UpdateButton.IsEnabled = true;
+        }
+    }
+
+    private async void UpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_updateStep)
+        {
+            case UpdateStep.Releases: OpenUrl(AppInfo.RepositoryUrl + "/releases"); break;
+            case UpdateStep.Install: await InstallUpdateAsync(); break;
+            default: await CheckForUpdateAsync(manual: true); break;
+        }
+    }
+
+    private async Task InstallUpdateAsync()
+    {
+        if (_updateBusy) return;
+        _updateBusy = true;
+        UpdateButton.IsEnabled = false;
+        try
+        {
+            SetUpdateText("Downloading... 0%");
+            await _updater.DownloadAsync(percent => _ui.TryEnqueue(() => SetUpdateText($"Downloading... {percent}%")));
+            SetUpdateText("Restarting...");
+            StopHelper();                              // the background helper runs from the folder that is about to be replaced
+            await Task.Delay(1500);
+            _exiting = true;
+            SingleInstance.Release();                  // the new copy must be able to become the first one
+            try { _tray?.Dispose(); } catch (Exception) { /* quitting anyway */ }
+            _updater.ApplyAndRestart();                // does not return
+        }
+        catch (Exception ex)
+        {
+            _exiting = false;
+            SetUpdateText("The update failed: " + ex.Message);
+            AddLog("Update failed: " + ex.Message);
+            UpdateButton.IsEnabled = true;
+        }
+        finally { _updateBusy = false; }
     }
 
     private static void StartHelper(string launcher)
