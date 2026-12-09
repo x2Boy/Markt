@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Markt.App.QuickIdentifyWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Markt - which video?">
+
+    <!-- The corner popup for "which video is this?": Markt's glass look, rounded, shown without taking focus from the video.
+         Click into it and type; Esc means "not now". -->
+    <Grid x:Name="Root" KeyDown="Root_KeyDown">
+        <Grid x:Name="Card" Opacity="0" Translation="0,14,0">
+            <Grid.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.25" />
+            </Grid.OpacityTransition>
+            <Grid.TranslationTransition>
+                <Vector3Transition Duration="0:0:0.30" />
+            </Grid.TranslationTransition>
+
+            <Border CornerRadius="14" Background="{ThemeResource GlassPanelBrush}" />
+            <ContentControl x:Name="PanelHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</Window>

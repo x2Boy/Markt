@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.zip
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+TestResults/
+*.log
+
+# Secrets and per-machine data: never commit these
+settings.json
+token*.json
+*.pfx
+.env
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

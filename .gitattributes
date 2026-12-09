@@ -1,0 +1,9 @@
+# Keep line endings stable for everyone (Windows checks out CRLF, the repository stores LF)
+* text=auto
+*.cs text
+*.xaml text
+*.csproj text
+*.md text
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary

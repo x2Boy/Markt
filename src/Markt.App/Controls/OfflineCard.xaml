@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Markt.App.Controls.OfflineCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- One video that was watched without a connection: when, its file name in a box of its own (so it is clear this is the video from
+         before, not the one playing now), and then either "is this it?" with two buttons, or the search question. -->
+    <Grid>
+        <Border CornerRadius="10" Background="{ThemeResource GlassCardBrush}"
+                BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1" />
+        <StackPanel Padding="16,14,16,14" Spacing="10">
+            <TextBlock x:Name="WhenText" Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+            <Border CornerRadius="8" Padding="12,9,12,9"
+                    Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE714;" FontSize="16" VerticalAlignment="Center" />
+                    <TextBlock x:Name="FileText" Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                               TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                </Grid>
+            </Border>
+
+            <!-- "is this it?" -->
+            <StackPanel x:Name="ConfirmPanel" Spacing="10" Visibility="Collapsed">
+                <TextBlock Text="Markt thinks this was:" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="48" Height="72" CornerRadius="6" Background="{ThemeResource GlassCardBrush}">
+                        <Image x:Name="PosterImage" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock x:Name="TitleText" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="SubtitleText" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Opacity="0.85" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                    <Button Content="Decline" Click="Decline_Click" />
+                    <Button Content="Confirm" Style="{StaticResource AccentButtonStyle}" Click="Confirm_Click" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- the search question (an IdentifyPanel in offline mode) -->
+            <ContentControl x:Name="QuestionHost" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
+        </StackPanel>
+    </Grid>
+</UserControl>

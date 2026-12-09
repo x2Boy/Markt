@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.16.5
+- Fix: jumping to the end of a movie and closing PotPlayer could still mark it watched the next time (PotPlayer reopens at the end, and that position counted as "already played"). Markt now keeps a small record of the time really played per item (`played.json`) and only that counts toward "Counts as watched after".
+
+## 0.16.4
+- New launcher icon, Trakt icon on "Follow me on Trakt", the tray icon is black with a coloured state dot.
+- About page: the version and "Independent project" rows moved to the bottom; the donation rows are equal height and long addresses are shortened in the middle; the EVM logos overlap less.
+
+## 0.16.3
+- The real Markt icons: app icon, launcher icon, title-bar symbol (white or black by theme) and a tray icon in the status colours.
+- Official coin logos for the support addresses, all the same size; Ethereum, Base and BNB overlap as the EVM group.
+- About page: GitHub mark on the project row, "Follow me on Trakt".
+
+## 0.16.2
+- Support addresses in one collapsible box with coin icons; stars dance on hover and burst on click; app icon support.
+
+## 0.16.1
+- A QR code in the sign-in window (scan with a phone to open trakt.tv/activate) and on each support address.
+
+## 0.16.0
+- Markt connects with its own Trakt app: no Client ID to create (advanced option kept).
+- About page: project link, "Give it a star", independent-project notice, optional support addresses.
+- MIT licence, public README; the developer notes moved to docs/DEVELOPMENT.md.
+
+## 0.15.4
+- History: the "Mark as watched" buttons first ask Trakt, so items watched on any device show "Watched" ("Checking Trakt..." until answered).
+- Default window size 912 x 696 (1140 x 870 at 125% scaling), just above the width where the navigation shrinks.
+
+## 0.15.3
+- The Notifications page is now "General and notifications", with a General section (keep running, lock window size, dashboard picture) and a Notifications section.
+- New defaults: "Counts as watched after" 80%, "Online streams" on (existing saved settings are kept).
+- Default window size 1146 x 871.
+
+## 0.15.2
+- "Lock window size" (Notifications page).
+- `.gitignore` and this file, for publishing the project.
+
+## 0.15.1
+- History: "Watched" belongs to the item (every play of it), and pressing it again takes the latest watch off Trakt.
+- "Confirm what you watched offline": one window in the middle of the screen with a card per video (confirm, search, decline).
+- Short looks off by default (minimum 1 minute); the Activity log says why an offline watch was not noted.
+- Activity: compact "Last successful synchronization" row.
+
+## 0.15.0
+- Ignore short looks, videos watched without a connection, History "Mark as watched", glass cards, silent default start mode, faster re-open.
+
+Older versions are described in README.md section 22 (version history).

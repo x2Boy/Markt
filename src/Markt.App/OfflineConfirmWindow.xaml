@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Markt.App.OfflineConfirmWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Markt - watched offline">
+
+    <!-- "Confirm what you watched offline": a window in the middle of the screen (the corner is where the other notifications appear), shown
+         without taking focus, with one card per video that was watched without a connection. It stays until every card is answered. -->
+    <Grid x:Name="Card" Opacity="0" Translation="0,14,0" KeyDown="Root_KeyDown">
+        <Grid.OpacityTransition>
+            <ScalarTransition Duration="0:0:0.25" />
+        </Grid.OpacityTransition>
+        <Grid.TranslationTransition>
+            <Vector3Transition Duration="0:0:0.30" />
+        </Grid.TranslationTransition>
+
+        <Border CornerRadius="14" Background="{ThemeResource GlassPanelBrush}" />
+
+        <Grid Padding="22,18,22,16" RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Confirm what you watched offline" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock Grid.Row="1" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="Trakt could not be reached while you watched these. Confirm each one to mark it as watched on Trakt, with the time you really watched it. These are not the video playing now." />
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="CardsPanel" Spacing="10" Padding="0,0,6,0" />
+            </ScrollViewer>
+
+            <Button Grid.Row="3" Content="Ask me later" HorizontalAlignment="Right" Click="Later_Click" />
+        </Grid>
+    </Grid>
+</Window>

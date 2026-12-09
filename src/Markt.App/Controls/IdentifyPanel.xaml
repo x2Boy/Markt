@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Markt.App.Controls.IdentifyPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- "Which video is this?": what the file is called, a search box that searches Trakt as you type, the results with posters,
+         and the three possible answers. Shown in the corner popup. -->
+    <Grid x:Name="Root" Padding="20,18,20,16" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HeadingText" Text="Which video is this?" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+        <StackPanel x:Name="FileInfo" Grid.Row="1" Spacing="2">
+            <TextBlock x:Name="FileText" FontWeight="SemiBold" MaxLines="1" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="ReasonText" Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox" PlaceholderText="Search Trakt by name" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" />
+            <Button Grid.Column="1" Content="Search" Click="SearchButton_Click" />
+        </Grid>
+
+        <Grid Grid.Row="3" MinHeight="120">
+            <ListView x:Name="ResultsList" SelectionMode="Single" SelectionChanged="ResultsList_SelectionChanged" DoubleTapped="ResultsList_DoubleTapped" />
+            <TextBlock x:Name="NoteText" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
+                       TextAlignment="Center" Visibility="Collapsed" />
+        </Grid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12">
+            <NumberBox x:Name="SeasonBox" Header="Season" Minimum="0" Width="120" Visibility="Collapsed" />
+            <NumberBox x:Name="EpisodeBox" Header="Episode" Minimum="0" Width="120" Visibility="Collapsed" />
+        </StackPanel>
+
+        <Grid Grid.Row="5" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="UseButton" Content="Use selection" Style="{StaticResource AccentButtonStyle}"
+                    IsEnabled="False" Click="Use_Click" />
+            <Button x:Name="IgnoreButton" Grid.Column="1" Content="Not a movie/series" HorizontalAlignment="Stretch" Click="Ignore_Click" />
+            <Button x:Name="LaterButton" Grid.Column="2" Content="Not now" Click="Later_Click" />
+        </Grid>
+    </Grid>
+</UserControl>

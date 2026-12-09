@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Markt.PotPlayer\Markt.PotPlayer.csproj" />
+    <ProjectReference Include="..\Markt.Identification\Markt.Identification.csproj" />
+    <ProjectReference Include="..\Markt.Trakt\Markt.Trakt.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="Markt.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Markt.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- "Glass": two floating translucent panels over the acrylic window, cards on top of them, each with a light edge.
+                 Alpha values are kept low enough for the desktop to show through but high enough that text stays easy to read. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="GlassPanelBrush" Color="#1CFFFFFF" />
+                    <LinearGradientBrush x:Key="GlassPanelBorderBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#5CFFFFFF" Offset="0" />
+                        <GradientStop Color="#14FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GlassCardBrush" Color="#16FFFFFF" />
+                    <SolidColorBrush x:Key="GlassCardBorderBrush" Color="#26FFFFFF" />
+                    <LinearGradientBrush x:Key="GlassHeroBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2EFFFFFF" Offset="0" />
+                        <GradientStop Color="#0EFFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <!-- real frosted glass for the cards that sit on top of a picture (blurs what is behind them inside the app) -->
+                    <!-- the thin tint over the see-through glass of the cards that sit on a picture -->
+                    <SolidColorBrush x:Key="GlassOverPictureBrush" Color="#2E000000" />
+                    <AcrylicBrush x:Key="GlassFrostBrush" TintColor="#FFFFFFFF" TintOpacity="0.08" TintLuminosityOpacity="0.30" FallbackColor="#E62A2A30" />
+                    <!-- keeps the text readable on top of any poster -->
+                    <LinearGradientBrush x:Key="HeroScrimBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#8C000000" Offset="0" />
+                        <GradientStop Color="#4D000000" Offset="0.6" />
+                        <GradientStop Color="#1F000000" Offset="1" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="GlassPanelBrush" Color="#99FFFFFF" />
+                    <LinearGradientBrush x:Key="GlassPanelBorderBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#CCFFFFFF" Offset="0" />
+                        <GradientStop Color="#26000000" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GlassCardBrush" Color="#A6FFFFFF" />
+                    <SolidColorBrush x:Key="GlassCardBorderBrush" Color="#1A000000" />
+                    <LinearGradientBrush x:Key="GlassHeroBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#E6FFFFFF" Offset="0" />
+                        <GradientStop Color="#80FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="GlassOverPictureBrush" Color="#33FFFFFF" />
+                    <AcrylicBrush x:Key="GlassFrostBrush" TintColor="#FFF4F4F7" TintOpacity="0.5" TintLuminosityOpacity="0.75" FallbackColor="#F0F5F5F8" />
+                    <LinearGradientBrush x:Key="HeroScrimBrush" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#D9FFFFFF" Offset="0" />
+                        <GradientStop Color="#99FFFFFF" Offset="0.6" />
+                        <GradientStop Color="#4DFFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

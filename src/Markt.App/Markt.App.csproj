@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Markt.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- XAML tooling produces warnings that are not ours; the libraries keep the strict setting. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Plain unpackaged .exe: no MSIX, no certificate. Its files stay in the normal %LOCALAPPDATA%\Markt folder. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableMsixTooling>false</EnableMsixTooling>
+
+    <!-- Bundles its own runtime for now, so it starts without installing the Windows App Runtime. Bigger; slimmed down later. -->
+    <SelfContained>true</SelfContained>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+
+    <!-- The Markt icon (Assets\Markt.ico, made from the "main logo" picture). -->
+    <ApplicationIcon>Assets\Markt.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- the pictures the program loads at run time (icon, title-bar symbol, GitHub mark, coin logos) are copied next to it -->
+  <ItemGroup>
+    <Content Include="Assets\**\*.png;Assets\*.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Markt.Core\Markt.Core.csproj" />
+  </ItemGroup>
+</Project>

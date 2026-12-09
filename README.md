@@ -1,0 +1,33 @@
+# Markt
+
+Markt watches what you play in **PotPlayer**, works out which movie or episode it is, and keeps your **Trakt** history up to date, with no clicking.
+
+> **Independent project.** Markt is not made by, affiliated with or endorsed by Trakt or PotPlayer. Those names belong to their owners. Markt is not the Trakt app.
+
+## What it does
+- Identifies the movie or episode from the file name and what PotPlayer reports, and shows a small notification with the poster.
+- Tells Trakt what you are watching, and marks it watched when you pass 80%, following Trakt's own rules.
+- Asks you only when it is unsure (a small search popup with posters), and remembers your answer.
+- Keeps a History page where you can mark something as watched, or undo it.
+- Notes videos you watched while Trakt could not be reached, and asks you afterwards whether to record them.
+- Ignores short looks, tiny clips and videos you only skipped through, if you choose.
+- Runs only while PotPlayer runs. No account of ours, no server, no tracking: it talks only to Trakt.
+
+## Install
+Windows 10 (1809 or later) or Windows 11, 64-bit.
+1. Download the latest installer from the Releases page.
+2. Run it (no administrator rights needed), open Markt and press **Connect**. Enter the short code at trakt.tv/activate.
+3. Play something in PotPlayer. Updates arrive inside Markt: press the update button when it appears.
+
+## Roadmap
+- More players than PotPlayer.
+- More platforms and more services than Windows and Trakt.
+
+## For developers
+C# / .NET 8 / WinUI 3. Notes, architecture and history: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Run `dotnet test` in the repository root.
+
+## Support
+Markt is free and stays free. If you want to give something, the addresses are on the About page inside the app.
+
+## Licence
+[MIT](LICENSE). You may use, change and share Markt, including in your own projects, as long as you keep the copyright and licence notice (credit to x2Boy).

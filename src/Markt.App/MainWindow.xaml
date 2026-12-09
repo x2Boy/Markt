@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Markt.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctl="using:Markt.App.Controls"
+    Title="Markt">
+
+    <!-- Real acrylic: the desktop shows through, blurred. -->
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Title bar, drawn by us so the glass runs to the top edge. -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="44">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,0,0" VerticalAlignment="Center">
+                <FontIcon x:Name="TitleGlyph" Glyph="&#xE714;" FontSize="16" />
+                <Image x:Name="TitleImage" Width="24" Height="13" Stretch="Uniform" Visibility="Collapsed" VerticalAlignment="Center" />
+                <TextBlock Text="Markt" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- The Windows Settings layout: a navigation pane on the left that turns into centred icons when the window is narrow
+             (this is NavigationView's own, standard behaviour), and the page on the right. -->
+        <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="Auto" OpenPaneLength="290" CompactPaneLength="64"
+                        ExpandedModeThresholdWidth="900" CompactModeThresholdWidth="0"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="False" IsPaneToggleButtonVisible="False"
+                        Background="Transparent"
+                        SelectionChanged="Nav_SelectionChanged" DisplayModeChanged="Nav_DisplayModeChanged">
+            <NavigationView.Resources>
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+            </NavigationView.Resources>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="NavProfileSpacer" IsEnabled="False" IsHitTestVisible="False" SelectsOnInvoked="False"
+                                    Height="84" MinHeight="84" Opacity="0" />
+                <NavigationViewItem x:Name="NavDashboard" Content="Dashboard" Tag="dashboard" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="History" Tag="history" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Activity" Tag="activity" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Tracking" Tag="tracking" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE71C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavConnection" Content="Connection" Tag="connection" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE701;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="General and notifications" Tag="notifications" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE7E7;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavIntegration" Content="Integration" Tag="integration" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE71B;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Privacy" Tag="privacy" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="About" Tag="about" Margin="8,2,8,2">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Grid>
+                    <ScrollViewer x:Name="PageDashboard" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+                        <!-- DashboardRoot is as tall as the window (set in code), so the card below grows with it. -->
+                        <Grid x:Name="DashboardRoot" Padding="32,20,32,32" RowSpacing="12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Dashboard" Style="{StaticResource TitleLargeTextBlockStyle}" />
+
+                            <!-- Status at the top, the controls at the bottom, and the picture behind everything. -->
+                            <Grid Grid.Row="1" MinHeight="460">
+                                <Border CornerRadius="16" Background="{ThemeResource GlassHeroBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1" />
+                                <Border x:Name="HeroPictureSoft" CornerRadius="16" Opacity="0">
+                                    <Border.OpacityTransition>
+                                        <ScalarTransition Duration="0:0:0.6" />
+                                    </Border.OpacityTransition>
+                                    <Border.Background>
+                                        <ImageBrush x:Name="HeroBrushSoft" Stretch="UniformToFill" AlignmentY="Top" />
+                                    </Border.Background>
+                                </Border>
+                                <Border x:Name="HeroPictureSharp" CornerRadius="16" Opacity="0">
+                                    <Border.OpacityTransition>
+                                        <ScalarTransition Duration="0:0:0.8" />
+                                    </Border.OpacityTransition>
+                                    <Border.Background>
+                                        <ImageBrush x:Name="HeroBrushSharp" Stretch="UniformToFill" AlignmentY="Top" />
+                                    </Border.Background>
+                                </Border>
+                                <!-- The dark layers that keep text readable exist only while a picture is shown. -->
+                                <Border x:Name="HeroScrimSide" CornerRadius="16" Opacity="0" Background="{ThemeResource HeroScrimBrush}">
+                                    <Border.OpacityTransition>
+                                        <ScalarTransition Duration="0:0:0.6" />
+                                    </Border.OpacityTransition>
+                                </Border>
+                                <Border x:Name="HeroScrimBottom" CornerRadius="16" Opacity="0">
+                                    <Border.OpacityTransition>
+                                        <ScalarTransition Duration="0:0:0.6" />
+                                    </Border.OpacityTransition>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.4" />
+                                            <GradientStop Color="#4D000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+
+                                <Grid Padding="28,28,28,18" RowSpacing="8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Ellipse x:Name="HeroDot" Width="12" Height="12" Fill="Gray" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="HeroStatus" Text="Idle" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="TitleText" Text="Nothing is playing" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="SubtitleText" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+                                        <TextBlock x:Name="IdentificationText" Opacity="0.85" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                        <Button x:Name="IdentifyNowButton" Content="Identify this video" Style="{StaticResource AccentButtonStyle}"
+                                                Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,6,0,0" Click="IdentifyNow_Click" />
+                                        <ProgressBar x:Name="PlaybackBar" Minimum="0" Maximum="100" Value="0" Margin="0,14,0,0" />
+                                        <Grid>
+                                            <TextBlock x:Name="PositionText" Text="0:00" Style="{StaticResource CaptionTextBlockStyle}" />
+                                            <TextBlock x:Name="DurationText" Text="0:00" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" />
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="2" Spacing="8">
+                                        <ctl:SettingRow x:Name="SyncRow" Header="Trakt synchronization" Description="Pause to stop sending anything to Trakt; Markt keeps identifying." Glyph="&#xE895;">
+                                            <ToggleSwitch x:Name="SyncToggle" IsOn="True" OnContent="On" OffContent="Paused" Toggled="SyncToggle_Toggled" />
+                                        </ctl:SettingRow>
+                                        <ctl:SettingRow x:Name="StatusRow" Header="Status" Description="What Trakt synchronization is doing right now." Glyph="&#xE9D9;">
+                                            <TextBlock x:Name="SyncStateText" Text="Idle" />
+                                        </ctl:SettingRow>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageHistory" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <Grid Margin="0,0,0,12" ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="History" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                                    <Button Grid.Column="1" Content="Clear history" VerticalAlignment="Center" Click="ClearHistory_Click" />
+                                </Grid>
+                                <TextBlock x:Name="HistoryEmptyText" Text="Nothing has been recognised yet. Everything Markt identifies will be listed here."
+                                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <StackPanel x:Name="HistoryHost" Spacing="8" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageActivity" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Activity" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,12" />
+                                <Border x:Name="LastSyncRow" CornerRadius="8" Padding="16,12,16,12"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1">
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE121;" FontSize="20" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="Last successful synchronization" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="LastSyncText" Grid.Column="2" Text="None yet" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                                <Border CornerRadius="8" Padding="16"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1">
+                                    <TextBlock x:Name="LogText" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                               FontFamily="Consolas" FontSize="12" Text="Nothing yet." />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageTracking" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Tracking" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="What Markt looks at" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,4,0,2" />
+                                <ctl:SettingRow Header="Minimum video length" Description="Shorter videos (clips, trailers, recordings) are ignored. In minutes." Glyph="&#xE916;">
+                                    <NumberBox x:Name="MinMinutesBox" Minimum="0" Maximum="600" Value="15" SmallChange="5"
+                                               SpinButtonPlacementMode="Inline" Width="150" ValueChanged="Number_Changed" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Online streams" Description="Also track videos you stream instead of play from a file." Glyph="&#xE774;">
+                                    <ToggleSwitch x:Name="StreamsToggle" OnContent="On" OffContent="Off" Toggled="Toggle_Changed" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Counts as watched after" Description="Percent of the video that must really be played (watched, not skipped through), so jumping to the end does not mark it watched. For example 5% of a 2-hour film is 6 minutes of actual playing. 0 switches this off." Glyph="&#xE7B3;">
+                                    <NumberBox x:Name="PlayedPercentBox" Minimum="0" Maximum="100" Value="80" SmallChange="5"
+                                               SpinButtonPlacementMode="Inline" Width="150" ValueChanged="Number_Changed" />
+                                </ctl:SettingRow>
+
+                                <ctl:SettingRow Header="Ignore short looks"
+                                                Description="Opening a video only to see whether you like it should not fill your Trakt “continue watching” list. While this is on, Markt identifies the video and shows everything as usual, but tells Trakt nothing until you have really watched it for the time below."
+                                                Glyph="&#xE7B3;">
+                                    <ToggleSwitch x:Name="ShortLookToggle" OnContent="On" OffContent="Off" Toggled="Toggle_Changed" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow x:Name="ShortLookRow" Header="Short look length" Description="Minutes that must really be played before Trakt hears about the video (at least 1; to switch this off, turn off “Ignore short looks”)." Glyph="&#xE916;">
+                                    <NumberBox x:Name="ShortLookBox" Minimum="1" Maximum="60" Value="5" SmallChange="1"
+                                               SpinButtonPlacementMode="Inline" Width="150" ValueChanged="Number_Changed" />
+                                </ctl:SettingRow>
+
+                                <TextBlock Text="File types" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2" />
+                                <Border CornerRadius="8" Padding="16,12,16,12"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="Video formats to track" />
+                                        <TextBlock Text="Switch off any format you never want tracked." Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                        <ItemsControl x:Name="ExtensionsList">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="5" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="Folders" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2" />
+                                <Border CornerRadius="8" Padding="16,12,16,12"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1">
+                                    <StackPanel Spacing="8">
+                                        <!-- Two columns, so the explanation wraps beside the buttons instead of running under them. -->
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Watched folders" />
+                                                <TextBlock x:Name="FoldersEmptyText" Text="Empty: every folder is tracked. Add folders to track only those."
+                                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                <Button x:Name="AddFolderButton" Content="Add folder" Click="AddFolder_Click" />
+                                                <Button x:Name="RemoveFolderButton" Content="Remove" Click="RemoveFolder_Click" IsEnabled="False" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <ListView x:Name="FoldersList" MaxHeight="200" SelectionChanged="FoldersList_SelectionChanged" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageConnection" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Connection" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,4" />
+
+                                <!-- Every result of Connect / Test / Apply appears here, where it cannot be missed. -->
+                                <InfoBar x:Name="ConnectionInfo" IsOpen="False" IsClosable="True" Margin="0,0,0,8" />
+
+                                <TextBlock Text="Your Trakt account" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,4,0,2" />
+                                <ctl:SettingRow x:Name="AccountRow" Header="Trakt account" Description="Not connected." Glyph="&#xE77B;">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="ConnectButton" Content="Connect" Style="{StaticResource AccentButtonStyle}" Click="Connect_Click" />
+                                        <Button x:Name="DisconnectButton" Content="Disconnect" Click="Disconnect_Click" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Use your own Trakt app (optional)"
+                                                Description="Not needed: Markt connects with its own Trakt app, so just press Connect. Only fill this in if you made your own Trakt app (redirect address urn:ietf:wg:oauth:2.0:oob). The Client ID is not a secret."
+                                                Glyph="&#xE192;">
+                                    <TextBox x:Name="ClientIdBox" Width="260" PlaceholderText="Leave empty to use Markt's" TextChanged="ClientIdBox_TextChanged" />
+                                </ctl:SettingRow>
+                                <HyperlinkButton Content="Create your own Trakt app (optional)" NavigateUri="https://trakt.tv/oauth/applications" />
+
+                                <TextBlock Text="How Markt reaches Trakt" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2" />
+                                <ctl:SettingRow Header="Connection method"
+                                                Description="Some networks cut the secure connection to Trakt. Automatic uses a normal connection and switches to sending the handshake in pieces only if the normal one is cut. Press Test to see which one works here."
+                                                Glyph="&#xE701;">
+                                    <ComboBox x:Name="NetworkModeBox" Width="250" SelectionChanged="NetworkMode_Changed">
+                                        <ComboBoxItem Content="Automatic (recommended)" />
+                                        <ComboBoxItem Content="Always split the handshake" />
+                                        <ComboBoxItem Content="Normal (no workaround)" />
+                                        <ComboBoxItem Content="Use a proxy" />
+                                    </ComboBox>
+                                </ctl:SettingRow>
+                                <ctl:SettingRow x:Name="ProxyRow" Header="Proxy address"
+                                                Description="For example socks5://127.0.0.1:1080 or http://127.0.0.1:8080. A proxy replaces the handshake workaround."
+                                                Glyph="&#xE774;" Visibility="Collapsed">
+                                    <TextBox x:Name="ProxyBox" Width="260" PlaceholderText="socks5://127.0.0.1:1080" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Check and apply"
+                                                Description="Test reaches Trakt with these settings. Apply saves them and reconnects straight away."
+                                                Glyph="&#xE895;">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Content="Test" Click="TestConnection_Click" />
+                                        <Button Content="Apply" Style="{StaticResource AccentButtonStyle}" Click="ApplyConnection_Click" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                            </StackPanel>
+
+                            <!-- First-run guide: points at the next thing to do (Client ID, then Connect). -->
+                            <TeachingTip x:Name="GuideTip" PreferredPlacement="Bottom" IsLightDismissEnabled="False"
+                                         CloseButtonContent="Got it" ActionButtonClick="GuideTip_ActionButtonClick" CloseButtonClick="GuideTip_CloseButtonClick" />
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageNotifications" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="General and notifications" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,12" />
+                                <TextBlock Text="General" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,0,0,2" />
+                                <ctl:SettingRow Header="Keep running when the window is closed"
+                                                Description="Closing the window hides it; Markt keeps syncing from the notification area (tray icon). Use Exit in the tray menu to quit."
+                                                Glyph="&#xE8BB;">
+                                    <ToggleSwitch x:Name="CloseToTrayToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Lock window size"
+                                                Description="Keeps Markt at the size it has right now: it can no longer be resized or maximised, and it opens at that size next time. Turn it off, resize, and turn it on again to choose another size."
+                                                Glyph="&#xE740;">
+                                    <ToggleSwitch x:Name="LockSizeToggle" OnContent="Locked" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Dashboard picture"
+                                                Description="The season poster, zoomed to fill the Dashboard card, or a wide picture of the show or movie."
+                                                Glyph="&#xE8B9;">
+                                    <StackPanel Spacing="2">
+                                        <RadioButton x:Name="HeroPosterRadio" GroupName="HeroPicture" Content="Poster" Checked="HeroPicture_Checked" />
+                                        <RadioButton x:Name="HeroBackdropRadio" GroupName="HeroPicture" Content="Wide backdrop" Checked="HeroPicture_Checked" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                                <TextBlock Text="Notifications" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,2" />
+                                <ctl:SettingRow Header="Popup notifications"
+                                                Description="A small popup in the corner when a video is identified or something needs attention. It never takes focus from PotPlayer."
+                                                Glyph="&#xE7E7;">
+                                    <ToggleSwitch x:Name="NotificationsToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="When a video needs your help"
+                                                Description="If Markt cannot tell what a video is, it can show a small search popup in the corner (you click into it and type), or only tell you, and you search later from the tray icon or the Dashboard."
+                                                Glyph="&#xE721;">
+                                    <StackPanel Spacing="2">
+                                        <RadioButton x:Name="IdentifyPopupRadio" GroupName="IdentifyMode" Content="Show a search popup (recommended)" Checked="IdentifyMode_Checked" />
+                                        <RadioButton x:Name="IdentifyNotifyRadio" GroupName="IdentifyMode" Content="Only notify me" Checked="IdentifyMode_Checked" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Videos watched without a connection"
+                                                Description="If Trakt cannot be reached while you watch, Markt notes the video. When the connection is back it asks, in a small popup, whether to mark it as watched (with the time you watched it). You confirm or decline each one. The note holds the file name and stays on this PC."
+                                                Glyph="&#xE8A5;">
+                                    <ToggleSwitch x:Name="OfflineToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
+                                <TextBlock Margin="4,8,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="The tray icon is grey when idle, yellow when Markt needs your answer, green while syncing and red when Trakt cannot be reached." />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageIntegration" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Integration" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,4" />
+                                <InfoBar x:Name="IntegrationInfo" IsOpen="False" IsClosable="True" Margin="0,0,0,8" />
+
+                                <TextBlock Text="How Markt starts" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,4,0,2" />
+                                <!-- radio buttons, not a drop-down: scrolling the page can never change them by accident -->
+                                <Border CornerRadius="8" Padding="16,14,16,14"
+                                        Background="{ThemeResource GlassCardBrush}"
+                                        BorderBrush="{ThemeResource GlassCardBorderBrush}" BorderThickness="1">
+                                    <StackPanel Spacing="12">
+                                        <RadioButton x:Name="StartWatchRadio" GroupName="StartMode" Tag="watch" Checked="StartMode_Checked">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Automatically when PotPlayer starts (recommended)" />
+                                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                                           Text="A tiny helper starts with Windows and starts Markt whenever PotPlayer starts, however you open it. Markt closes with PotPlayer." />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="StartLauncherRadio" GroupName="StartMode" Tag="launcher" Checked="StartMode_Checked">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Through “Open with” or a shortcut (nothing in the background)" />
+                                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                                           Text="Markt starts only when you open PotPlayer through “PotPlayer (with Markt)”, and closes with it. Nothing runs when you are not watching." />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="StartAlwaysRadio" GroupName="StartMode" Tag="always" Checked="StartMode_Checked">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="Always on (starts with Windows)" />
+                                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                                           Text="Markt itself starts with Windows and stays in the notification area, waiting for PotPlayer." />
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </StackPanel>
+                                </Border>
+                                <ctl:SettingRow x:Name="HelperRow" Header="Background helper" Description="Not used in this mode." Glyph="&#xE9D9;" />
+
+                                <TextBlock Text="Where things are" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,2" />
+                                <ctl:SettingRow x:Name="PotPlayerRow" Header="PotPlayer" Description="Looking..." Glyph="&#xE714;">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBox x:Name="PotPlayerPathBox" Width="220" IsReadOnly="True" />
+                                        <Button Content="Browse" Click="BrowsePotPlayer_Click" />
+                                        <Button Content="Automatic" Click="AutoPotPlayer_Click" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                                <ctl:SettingRow x:Name="LauncherRow" Header="Markt launcher" Description="Looking..." Glyph="&#xE768;" />
+
+                                <!-- only in the "Open with / shortcut" mode; in the other modes it is simply not there -->
+                                <StackPanel x:Name="SetupSection" Spacing="8">
+                                    <TextBlock Text="Set it up" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,2" />
+                                    <ctl:SettingRow Header="Open with"
+                                                    Description="“PotPlayer (with Markt)” is in the Open with list for your video types, with PotPlayer's own icons. Windows asks you once to make it the default: right-click a video, Open with, Choose another app, “PotPlayer (with Markt)”, Always."
+                                                    Glyph="&#xE8E5;">
+                                        <Button Content="Default apps" Click="DefaultApps_Click" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Header="Shortcut"
+                                                    Description="Creates “PotPlayer (with Markt)” on the desktop and in the Start menu. Pin it to the taskbar if you like."
+                                                    Glyph="&#xE71B;">
+                                        <Button Content="Create" Click="CreateShortcuts_Click" />
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PagePrivacy" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Privacy" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,12" />
+                                <ctl:SettingRow Header="What is sent to Trakt"
+                                                Description="Searches send only a title. Playback updates send only a Trakt id and a progress percentage. File names, folders, paths, links, subtitles and audio are never sent."
+                                                Glyph="&#xE72E;" />
+                                <ctl:SettingRow Header="Posters and profile picture"
+                                                Description="Pictures are downloaded from Trakt's own picture servers (media.trakt.tv) by Trakt id, never by file name or path, and kept on this PC for 30 days. No extra account or key is needed."
+                                                Glyph="&#xE91B;" />
+                                <ctl:SettingRow Header="No Markt server"
+                                                Description="Markt talks to Trakt directly from this PC. There is no analytics, no tracking and no crash-report upload."
+                                                Glyph="&#xE774;" />
+                                <ctl:SettingRow Header="Your data"
+                                                Description="Settings, remembered identifications, history, notes about videos watched offline, saved pictures and your encrypted sign-in live in one folder on this PC."
+                                                Glyph="&#xE8B7;">
+                                    <Button Content="Open folder" Click="OpenDataFolder_Click" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Picture cache" Description="Delete the saved pictures; they download again when needed." Glyph="&#xE74D;">
+                                    <Button Content="Clear" Click="ClearCache_Click" />
+                                </ctl:SettingRow>
+                                <TextBlock x:Name="ArtworkStatusText" Margin="4,8,0,0" TextWrapping="Wrap"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="Pictures are WebP files, which Windows 11 shows out of the box." />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="PageAbout" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Visibility="Collapsed">
+                        <Grid Padding="32,20,32,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="About" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,12" />
+                                <ctl:SettingRow x:Name="ProjectRow" Header="Project page"
+                                                Description="The source code, the latest version and the place to report problems."
+                                                Glyph="&#xE774;">
+                                    <Button x:Name="GitHubButton" Content="Open on GitHub" Click="GitHub_Click" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Give it a star"
+                                                Description="If Markt is useful to you, a star on GitHub helps other people find it."
+                                                Glyph="&#xE734;">
+                                    <Button x:Name="StarButton" Content="★  Give it a star" Click="Star_Click"
+                                            PointerEntered="Star_PointerEntered" PointerExited="Star_PointerExited" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow x:Name="TraktRow" Header="Follow me on Trakt"
+                                                Description="See what I watch and rate on Trakt."
+                                                Glyph="&#xE77B;">
+                                    <Button x:Name="TraktProfileButton" Content="Open my profile" Click="TraktProfile_Click" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Updates"
+                                                Description="Automatic updates will come with the installer. Until then a new version is a zip file you extract over the old one."
+                                                Glyph="&#xE895;" />
+
+                                <Expander x:Name="SupportExpander" Margin="0,12,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                    <Expander.Header>
+                                        <StackPanel Orientation="Horizontal" Spacing="16" Padding="0,10,0,10">
+                                            <FontIcon Glyph="&#xEB51;" FontSize="20" VerticalAlignment="Center" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Support Markt (optional)" />
+                                                <TextBlock Text="Markt stays free either way. Press to see the addresses." Style="{StaticResource CaptionTextBlockStyle}"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Expander.Header>
+                                    <StackPanel Spacing="8">
+                                        <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   Text="If you would like to give something, use one of these addresses. Check the first and last characters after pasting, and only use addresses from this page or the project page. USDT and USDC work on the EVM, Tron and Solana addresses." />
+                                        <StackPanel x:Name="DonateHost" Spacing="6" />
+                                    </StackPanel>
+                                </Expander>
+
+                                <ctl:SettingRow Margin="0,12,0,0" Header="Markt"
+                                                Description="Identifies what you watch in PotPlayer and syncs it to Trakt. It runs only while PotPlayer runs and closes with it."
+                                                Glyph="&#xE946;">
+                                    <TextBlock x:Name="VersionText" Text="Version" />
+                                </ctl:SettingRow>
+                                <ctl:SettingRow Header="Independent project"
+                                                Description="Markt is not made by, affiliated with or endorsed by Trakt or PotPlayer; those names belong to their owners. Markt is free, open source software under the MIT licence, copyright 2026 x2Boy. It is not the Trakt app."
+                                                Glyph="&#xE946;" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+            </Grid>
+        </NavigationView>
+
+        <!-- Profile picture and name. It floats over the top of the navigation pane so it stays visible when the pane shrinks to
+             icons; then the picture gets smaller and moves to the middle of the icon column, and the name fades out (animated). -->
+        <Grid x:Name="ProfileBlock" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22,26,0,0"
+              ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid x:Name="AvatarHost" Width="52" Height="52" CenterPoint="26,26,0" Tapped="Avatar_Tapped" PointerEntered="Avatar_PointerEntered" PointerExited="Avatar_PointerExited" ToolTipService.ToolTip="Show my profile picture">
+                <Grid.ScaleTransition>
+                    <Vector3Transition Duration="0:0:0.30" />
+                </Grid.ScaleTransition>
+                <Grid.TranslationTransition>
+                    <Vector3Transition Duration="0:0:0.30" />
+                </Grid.TranslationTransition>
+                <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+                <TextBlock x:Name="AvatarText" Text="M" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="22" FontWeight="SemiBold"
+                           Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                <Ellipse x:Name="AvatarPicture" Opacity="0">
+                    <Ellipse.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.6" />
+                    </Ellipse.OpacityTransition>
+                    <Ellipse.Fill>
+                        <ImageBrush x:Name="AvatarBrush" Stretch="UniformToFill" />
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- the thin ring that shows while the pointer is over the picture: it is clickable -->
+                <Ellipse x:Name="AvatarRing" Margin="-4" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" Opacity="0">
+                    <Ellipse.OpacityTransition>
+                        <ScalarTransition Duration="0:0:0.15" />
+                    </Ellipse.OpacityTransition>
+                </Ellipse>
+            </Grid>
+            <!-- the name: a soft box appears around it while the pointer is over it (it opens the Connection page) -->
+            <Border x:Name="ProfileNameBox" Grid.Column="1" VerticalAlignment="Center" MinWidth="190" CornerRadius="8" Padding="10,6,10,6"
+                    Background="Transparent" Tapped="ProfileName_Tapped"
+                    PointerEntered="ProfileName_PointerEntered" PointerExited="ProfileName_PointerExited"
+                    ToolTipService.ToolTip="Open the Connection page">
+                <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.25" />
+                </Border.OpacityTransition>
+                <Border.BackgroundTransition>
+                    <BrushTransition Duration="0:0:0.15" />
+                </Border.BackgroundTransition>
+                <StackPanel x:Name="ProfileTexts">
+                    <TextBlock x:Name="AccountName" Text="Markt" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                    <TextBlock x:Name="AccountState" Text="Starting..." Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Transparent layer over the whole window for the stars of "Give it a star". -->
+        <Canvas x:Name="StarLayer" Grid.RowSpan="2" IsHitTestVisible="False" />
+    </Grid>
+</Window>

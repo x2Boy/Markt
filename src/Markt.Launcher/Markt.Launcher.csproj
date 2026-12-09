@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>MarktLauncher</AssemblyName>
+    <ApplicationIcon>Launcher.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Markt.PotPlayer\Markt.PotPlayer.csproj" /></ItemGroup>
+</Project>

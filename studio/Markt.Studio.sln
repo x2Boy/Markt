@@ -1,0 +1,94 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.App", "..\src\Markt.App\Markt.App.csproj", "{22A6D0E0-FBEE-57A6-88AE-5AD989C4BFEE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Core", "..\src\Markt.Core\Markt.Core.csproj", "{F12BDA75-5574-5866-8DF3-DF6F64313BB3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Trakt", "..\src\Markt.Trakt\Markt.Trakt.csproj", "{48E66D4E-C9E5-5293-81E6-F9A9AD9664F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Identification", "..\src\Markt.Identification\Markt.Identification.csproj", "{1B0335C5-9229-529A-A47C-E869110CA363}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.PotPlayer", "..\src\Markt.PotPlayer\Markt.PotPlayer.csproj", "{496CC01A-A3AB-5515-89B9-E942753BFC72}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Launcher", "..\src\Markt.Launcher\Markt.Launcher.csproj", "{8B01F56F-4B9F-5B8B-A6FF-B9D806C11B2B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Core.Tests", "..\tests\Markt.Core.Tests\Markt.Core.Tests.csproj", "{5B2BDC9C-5754-567E-A7A0-58FFC0F4FF6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Trakt.Tests", "..\tests\Markt.Trakt.Tests\Markt.Trakt.Tests.csproj", "{027A0496-6AAB-5EF1-847C-233EC96D4261}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Identification.Tests", "..\tests\Markt.Identification.Tests\Markt.Identification.Tests.csproj", "{CDCFB12A-9BF4-5A1A-A506-474DB9466F2D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.PotPlayer.Tests", "..\tests\Markt.PotPlayer.Tests\Markt.PotPlayer.Tests.csproj", "{28556E28-A163-59DF-8590-28270A0F6B0C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Run", "..\tools\Markt.Run\Markt.Run.csproj", "{3242827C-DBFB-5327-9901-31C1B5C1D566}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.TraktTool", "..\tools\Markt.TraktTool\Markt.TraktTool.csproj", "{F6C25513-C170-5624-B3BA-666A3203AF91}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Markt.Probe", "..\tools\Markt.Probe\Markt.Probe.csproj", "{B930725A-1DFB-590D-AFB6-19ED19199087}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{22A6D0E0-FBEE-57A6-88AE-5AD989C4BFEE}.Debug|x64.ActiveCfg = Debug|x64
+		{22A6D0E0-FBEE-57A6-88AE-5AD989C4BFEE}.Debug|x64.Build.0 = Debug|x64
+		{22A6D0E0-FBEE-57A6-88AE-5AD989C4BFEE}.Release|x64.ActiveCfg = Release|x64
+		{22A6D0E0-FBEE-57A6-88AE-5AD989C4BFEE}.Release|x64.Build.0 = Release|x64
+		{F12BDA75-5574-5866-8DF3-DF6F64313BB3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F12BDA75-5574-5866-8DF3-DF6F64313BB3}.Debug|x64.Build.0 = Debug|Any CPU
+		{F12BDA75-5574-5866-8DF3-DF6F64313BB3}.Release|x64.ActiveCfg = Release|Any CPU
+		{F12BDA75-5574-5866-8DF3-DF6F64313BB3}.Release|x64.Build.0 = Release|Any CPU
+		{48E66D4E-C9E5-5293-81E6-F9A9AD9664F6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{48E66D4E-C9E5-5293-81E6-F9A9AD9664F6}.Debug|x64.Build.0 = Debug|Any CPU
+		{48E66D4E-C9E5-5293-81E6-F9A9AD9664F6}.Release|x64.ActiveCfg = Release|Any CPU
+		{48E66D4E-C9E5-5293-81E6-F9A9AD9664F6}.Release|x64.Build.0 = Release|Any CPU
+		{1B0335C5-9229-529A-A47C-E869110CA363}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1B0335C5-9229-529A-A47C-E869110CA363}.Debug|x64.Build.0 = Debug|Any CPU
+		{1B0335C5-9229-529A-A47C-E869110CA363}.Release|x64.ActiveCfg = Release|Any CPU
+		{1B0335C5-9229-529A-A47C-E869110CA363}.Release|x64.Build.0 = Release|Any CPU
+		{496CC01A-A3AB-5515-89B9-E942753BFC72}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{496CC01A-A3AB-5515-89B9-E942753BFC72}.Debug|x64.Build.0 = Debug|Any CPU
+		{496CC01A-A3AB-5515-89B9-E942753BFC72}.Release|x64.ActiveCfg = Release|Any CPU
+		{496CC01A-A3AB-5515-89B9-E942753BFC72}.Release|x64.Build.0 = Release|Any CPU
+		{8B01F56F-4B9F-5B8B-A6FF-B9D806C11B2B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8B01F56F-4B9F-5B8B-A6FF-B9D806C11B2B}.Debug|x64.Build.0 = Debug|Any CPU
+		{8B01F56F-4B9F-5B8B-A6FF-B9D806C11B2B}.Release|x64.ActiveCfg = Release|Any CPU
+		{8B01F56F-4B9F-5B8B-A6FF-B9D806C11B2B}.Release|x64.Build.0 = Release|Any CPU
+		{5B2BDC9C-5754-567E-A7A0-58FFC0F4FF6D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5B2BDC9C-5754-567E-A7A0-58FFC0F4FF6D}.Debug|x64.Build.0 = Debug|Any CPU
+		{5B2BDC9C-5754-567E-A7A0-58FFC0F4FF6D}.Release|x64.ActiveCfg = Release|Any CPU
+		{5B2BDC9C-5754-567E-A7A0-58FFC0F4FF6D}.Release|x64.Build.0 = Release|Any CPU
+		{027A0496-6AAB-5EF1-847C-233EC96D4261}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{027A0496-6AAB-5EF1-847C-233EC96D4261}.Debug|x64.Build.0 = Debug|Any CPU
+		{027A0496-6AAB-5EF1-847C-233EC96D4261}.Release|x64.ActiveCfg = Release|Any CPU
+		{027A0496-6AAB-5EF1-847C-233EC96D4261}.Release|x64.Build.0 = Release|Any CPU
+		{CDCFB12A-9BF4-5A1A-A506-474DB9466F2D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CDCFB12A-9BF4-5A1A-A506-474DB9466F2D}.Debug|x64.Build.0 = Debug|Any CPU
+		{CDCFB12A-9BF4-5A1A-A506-474DB9466F2D}.Release|x64.ActiveCfg = Release|Any CPU
+		{CDCFB12A-9BF4-5A1A-A506-474DB9466F2D}.Release|x64.Build.0 = Release|Any CPU
+		{28556E28-A163-59DF-8590-28270A0F6B0C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{28556E28-A163-59DF-8590-28270A0F6B0C}.Debug|x64.Build.0 = Debug|Any CPU
+		{28556E28-A163-59DF-8590-28270A0F6B0C}.Release|x64.ActiveCfg = Release|Any CPU
+		{28556E28-A163-59DF-8590-28270A0F6B0C}.Release|x64.Build.0 = Release|Any CPU
+		{3242827C-DBFB-5327-9901-31C1B5C1D566}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3242827C-DBFB-5327-9901-31C1B5C1D566}.Debug|x64.Build.0 = Debug|Any CPU
+		{3242827C-DBFB-5327-9901-31C1B5C1D566}.Release|x64.ActiveCfg = Release|Any CPU
+		{3242827C-DBFB-5327-9901-31C1B5C1D566}.Release|x64.Build.0 = Release|Any CPU
+		{F6C25513-C170-5624-B3BA-666A3203AF91}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F6C25513-C170-5624-B3BA-666A3203AF91}.Debug|x64.Build.0 = Debug|Any CPU
+		{F6C25513-C170-5624-B3BA-666A3203AF91}.Release|x64.ActiveCfg = Release|Any CPU
+		{F6C25513-C170-5624-B3BA-666A3203AF91}.Release|x64.Build.0 = Release|Any CPU
+		{B930725A-1DFB-590D-AFB6-19ED19199087}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B930725A-1DFB-590D-AFB6-19ED19199087}.Debug|x64.Build.0 = Debug|Any CPU
+		{B930725A-1DFB-590D-AFB6-19ED19199087}.Release|x64.ActiveCfg = Release|Any CPU
+		{B930725A-1DFB-590D-AFB6-19ED19199087}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
