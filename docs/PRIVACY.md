@@ -30,9 +30,9 @@ Markt signs in with Trakt's device-code flow: you enter a short code at trakt.tv
 It asks Trakt for permission to read your profile and to add and remove watch history.
 
 ## Disconnecting and deleting your data
-- **Disconnect:** press Sign out on the Connection page, or remove Markt under Settings > Connected apps in your Trakt account
+- **Disconnect:** press Disconnect on the Connection page, or remove Markt under Settings > Connected apps in your Trakt account
   (https://trakt.tv/oauth/authorized_applications). Markt then stops accessing your account.
-- **Delete what Markt keeps:** uninstall Markt, then delete the folder `%LOCALAPPDATA%\Markt` (the About and Privacy pages have an "Open folder" button).
+- **Delete what Markt keeps:** uninstall Markt, then delete the folder `%LOCALAPPDATA%\Markt` (the Privacy page has an "Open folder" button).
 - **Your Trakt data** (history, ratings) belongs to your Trakt account. Delete it on trakt.tv. Trakt's privacy policy covers it, not this page.
 
 ## Contact
