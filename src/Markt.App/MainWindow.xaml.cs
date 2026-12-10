@@ -365,7 +365,7 @@ public sealed partial class MainWindow : Window
         if (_trakt is not null)
         {
             var c = ConnectionRules.From(_trakt);
-            ClientIdBox.Text = c.ClientId == AppInfo.DefaultClientId ? "" : c.ClientId;
+            ClientIdBox.Text = AppInfo.IsBuiltIn(c.ClientId) ? "" : c.ClientId;
             NetworkModeBox.SelectedIndex = (int)c.Mode;
             ProxyBox.Text = c.ProxyUrl ?? "";
         }
