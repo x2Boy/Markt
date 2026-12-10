@@ -477,7 +477,7 @@
                                                 Description="Pictures are downloaded from Trakt's own picture servers (media.trakt.tv) by Trakt id, never by file name or path, and kept on this PC for 30 days. No extra account or key is needed."
                                                 Glyph="&#xE91B;" />
                                 <ctl:SettingRow Header="No Markt server"
-                                                Description="Markt talks to Trakt directly from this PC. There is no analytics, no tracking and no crash-report upload."
+                                                Description="Markt talks to Trakt directly from this PC, and to GitHub to look for a new version (you can switch that off on the General page). There is no analytics, no tracking and no crash-report upload."
                                                 Glyph="&#xE774;" />
                                 <ctl:SettingRow Header="Your data"
                                                 Description="Settings, remembered identifications, history, notes about videos watched offline, saved pictures and your encrypted sign-in live in one folder on this PC."
@@ -512,7 +512,7 @@
                                     <Button x:Name="StarButton" Content="★  Give it a star" Click="Star_Click"
                                             PointerEntered="Star_PointerEntered" PointerExited="Star_PointerExited" />
                                 </ctl:SettingRow>
-                                <ctl:SettingRow x:Name="TraktRow" Header="Follow me on Trakt"
+                                <ctl:SettingRow Header="Follow me on Trakt"
                                                 Description="See what I watch and rate on Trakt."
                                                 Glyph="&#xE77B;">
                                     <Button x:Name="TraktProfileButton" Content="Open my profile" Click="TraktProfile_Click" />
@@ -548,7 +548,7 @@
                                     <TextBlock x:Name="VersionText" Text="Version" />
                                 </ctl:SettingRow>
                                 <ctl:SettingRow Header="Independent project"
-                                                Description="Markt is not made by, affiliated with or endorsed by Trakt or PotPlayer; those names belong to their owners. Markt is free, open source software under the MIT licence, copyright 2026 x2Boy. It is not the Trakt app."
+                                                Description="Markt uses Trakt but is not endorsed or certified by Trakt. It is not made by or affiliated with Trakt or PotPlayer; those names belong to their owners. Markt is free, open source software under the MIT licence, copyright 2026 x2Boy. It is not the Trakt app."
                                                 Glyph="&#xE946;" />
                             </StackPanel>
                         </Grid>

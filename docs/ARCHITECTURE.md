@@ -40,7 +40,7 @@ is a pure state machine tested with synthetic snapshots.
 
 ## Decisions since v0.1
 - Name: Markt. Separate project, clean-room (no Potrakt code; it is GPL-3.0).
-- Each user registers their own Trakt app (no shipped client ID). Secrets go to Windows Credential Manager.
+- Markt ships its own Trakt Client ID (a public identifier); users may enter their own. Secrets go to Windows Credential Manager.
 - Full file path: from our launcher when it opens the file, else PotPlayer's registry list
   (HKCU\Software\Daum\PotPlayerMini64\RememberFiles, values "positionMs=path"), verified on 1.7.23165.
 - Noise control: ignore videos under a minimum length (default 15 min), per-extension toggles, optional watched

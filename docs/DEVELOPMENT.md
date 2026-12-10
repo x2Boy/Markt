@@ -213,7 +213,7 @@ UI (`src/Markt.App`):
 
 - API base `https://api.trakt.tv/`. Headers on every request: `trakt-api-version: 2`, `trakt-api-key: <Client ID>`, `User-Agent: Markt/0.3`,
   `Authorization: Bearer <token>` where an account is needed. JSON bodies, snake_case.
-- **Each user registers their own Trakt app** (no shipped Client ID) at https://trakt.tv/oauth/applications (developer portal:
+- **Markt ships its own Trakt Client ID** (AppInfo.DefaultClientId; users may still enter their own) at https://trakt.tv/oauth/applications (developer portal:
   https://developer.trakt.tv). Redirect URI: `urn:ietf:wg:oauth:2.0:oob` (device login never uses it). Since **2026-10-01 Trakt no longer
   issues a client secret to new apps**; Markt needs only the Client ID. Apps made in the developer portal can only be authorised by their
   OWNER (or accounts on the app's allow list): create the app with the same account you sign in with.

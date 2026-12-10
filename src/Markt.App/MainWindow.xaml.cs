@@ -1197,8 +1197,6 @@ public sealed partial class MainWindow : Window
             }
             var github = Path.Combine(AppContext.BaseDirectory, "Assets", $"github-{tone}.png");
             if (File.Exists(github)) ProjectRow.SetIconImage(new BitmapImage(new Uri(github)));
-            var trakt = Path.Combine(AppContext.BaseDirectory, "Assets", $"trakt-{tone}.png");
-            if (File.Exists(trakt)) TraktRow.SetIconImage(new BitmapImage(new Uri(trakt)));
         }
         catch (Exception) { /* cosmetic */ }
     }

@@ -2,7 +2,7 @@
 
 Markt watches what you play in **PotPlayer**, works out which movie or episode it is, and keeps your **Trakt** history up to date, with no clicking.
 
-> **Independent project.** Markt is not made by, affiliated with or endorsed by Trakt or PotPlayer. Those names belong to their owners. Markt is not the Trakt app.
+> **Markt uses Trakt but is not endorsed or certified by Trakt.** Markt is an independent project, not made by or affiliated with Trakt or PotPlayer. Those names belong to their owners. Markt is not the Trakt app.
 
 ## What it does
 - Identifies the movie or episode from the file name and what PotPlayer reports, and shows a small notification with the poster.
@@ -18,6 +18,9 @@ Windows 10 (1809 or later) or Windows 11, 64-bit.
 1. Download the latest installer from the Releases page.
 2. Run it (no administrator rights needed), open Markt and press **Connect**. Enter the short code at trakt.tv/activate.
 3. Play something in PotPlayer. Updates arrive inside Markt: press the update button when it appears.
+
+## Privacy
+Markt runs on your PC and has no server of its own. It sends Trakt only a title to search for and a Trakt id with a progress percentage, never file names or paths, and it asks GitHub for new versions (you can switch that off). Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Roadmap
 - More players than PotPlayer.
