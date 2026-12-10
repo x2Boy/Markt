@@ -353,6 +353,15 @@
                                                 Glyph="&#xE8BB;">
                                     <ToggleSwitch x:Name="CloseToTrayToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
                                 </ctl:SettingRow>
+                                <ctl:SettingRow Header="Theme"
+                                                Description="Follow the Windows setting, or always use the light or the dark look."
+                                                Glyph="&#xE790;">
+                                    <ComboBox x:Name="ThemeBox" Width="170" SelectionChanged="Theme_Changed">
+                                        <ComboBoxItem Content="Follow Windows" />
+                                        <ComboBoxItem Content="Light" />
+                                        <ComboBoxItem Content="Dark" />
+                                    </ComboBox>
+                                </ctl:SettingRow>
                                 <ctl:SettingRow Header="Lock window size"
                                                 Description="Keeps Markt at the size it has right now: it can no longer be resized or maximised, and it opens at that size next time. Turn it off, resize, and turn it on again to choose another size."
                                                 Glyph="&#xE740;">

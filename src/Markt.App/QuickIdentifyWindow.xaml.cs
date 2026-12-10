@@ -20,6 +20,7 @@ public sealed partial class QuickIdentifyWindow : Window
         InitializeComponent();
         PopupWindow.Prepare(this, neverActivate: false);          // can be clicked and typed into, but is never activated by showing it
         SystemBackdrop = new AlwaysActiveAcrylic();
+        AppTheme.Register(this);
 
         _fade = DispatcherQueue.CreateTimer();
         _fade.IsRepeating = false;

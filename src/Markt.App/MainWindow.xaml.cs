@@ -65,11 +65,13 @@ public sealed partial class MainWindow : Window
         Title = "Markt";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+        AppTheme.Register(this);
         ApplyAppIcon();
         SetStartSize();
         _minSize = new MinSizeHook(WinRT.Interop.WindowNative.GetWindowHandle(this), 760, 560);   // below this the pages stop being readable
 
         _settings = _store.Load() with { ShowArtwork = true };   // posters and the profile picture are always on
+        AppTheme.Set(_settings.Theme);
         VersionText.Text = "Version " + AppInfo.Version;
         ShowUpdateIdle();
         _ = AutoCheckForUpdatesAsync();
@@ -982,6 +984,7 @@ public sealed partial class MainWindow : Window
         OfflineToggle.IsOn = _settings.TrackOffline;
         LockSizeToggle.IsOn = _settings.LockWindowSize;
         UpdateCheckToggle.IsOn = _settings.CheckForUpdates;
+        ThemeBox.SelectedIndex = AppTheme.ToIndex(_settings.Theme);
         NotificationsToggle.IsOn = _settings.ShowNotifications;
         CloseToTrayToggle.IsOn = _settings.CloseToTray;
         var notifyOnly = IdentifyModes.Normalize(_settings.IdentifyMode) == IdentifyModes.Notify;
@@ -1033,6 +1036,7 @@ public sealed partial class MainWindow : Window
         {
             LockWindowSize = locking,
             CheckForUpdates = UpdateCheckToggle.IsOn,
+            Theme = AppTheme.ToSetting(ThemeBox.SelectedIndex),
             LockedWindowWidth = lockWidth,
             LockedWindowHeight = lockHeight,
             MinimumMinutes = Number(MinMinutesBox, 15),
@@ -1050,6 +1054,7 @@ public sealed partial class MainWindow : Window
             HeroPicture = HeroBackdropRadio.IsChecked == true ? "backdrop" : "poster",
         };
         ShortLookBox.IsEnabled = ShortLookToggle.IsOn;
+        AppTheme.Set(_settings.Theme);
         ApplyWindowLock();
         _store.Save(_settings);
         _host?.UpdateSettings(_settings);   // takes effect immediately
@@ -1179,7 +1184,37 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception) { /* the icon is cosmetic */ }
         ApplyThemedPictures();
-        if (Content is FrameworkElement root) { root.ActualThemeChanged += (_, _) => ApplyThemedPictures(); root.Loaded += (_, _) => ApplyThemedPictures(); }
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) => { ApplyThemedPictures(); ApplyCaptionColors(); };
+            root.Loaded += (_, _) => { ApplyThemedPictures(); ApplyCaptionColors(); };
+        }
+    }
+
+    /// <summary>
+    /// The minimise / maximise / close buttons are drawn by Windows and follow Windows' theme, not Markt's. When the person picks the
+    /// other theme they would be white on a light window (or black on a dark one), so their colours are set to match.
+    /// </summary>
+    private void ApplyCaptionColors()
+    {
+        try
+        {
+            if (!Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported()) return;
+            var dark = (Content as FrameworkElement)?.ActualTheme != ElementTheme.Light;
+            var bar = AppWindow.TitleBar;
+            var text = dark ? Colors.White : Colors.Black;
+            var hover = dark ? Windows.UI.Color.FromArgb(0x33, 255, 255, 255) : Windows.UI.Color.FromArgb(0x1A, 0, 0, 0);
+            var pressed = dark ? Windows.UI.Color.FromArgb(0x22, 255, 255, 255) : Windows.UI.Color.FromArgb(0x10, 0, 0, 0);
+            bar.ButtonBackgroundColor = Colors.Transparent;
+            bar.ButtonInactiveBackgroundColor = Colors.Transparent;
+            bar.ButtonForegroundColor = text;
+            bar.ButtonInactiveForegroundColor = dark ? Windows.UI.Color.FromArgb(0xFF, 0x9A, 0x9A, 0x9A) : Windows.UI.Color.FromArgb(0xFF, 0x66, 0x66, 0x66);
+            bar.ButtonHoverBackgroundColor = hover;
+            bar.ButtonHoverForegroundColor = text;
+            bar.ButtonPressedBackgroundColor = pressed;
+            bar.ButtonPressedForegroundColor = text;
+        }
+        catch (Exception) { /* cosmetic */ }
     }
 
     private void ApplyThemedPictures()
@@ -1298,6 +1333,8 @@ public sealed partial class MainWindow : Window
 
 
     private void Notifications_Toggled(object sender, RoutedEventArgs e) => SaveFromUi();
+
+    private void Theme_Changed(object sender, SelectionChangedEventArgs e) => SaveFromUi();
 
     // ------------------------------------------------------------------ first-run guide
     private async Task StartGuideSoonAsync()

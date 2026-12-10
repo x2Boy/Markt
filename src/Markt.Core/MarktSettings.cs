@@ -53,6 +53,9 @@ public sealed record MarktSettings
 
     /// <summary>"Lock the window size" (Notifications page): the window keeps the size it had when this was switched on and cannot be resized or maximised.</summary>
     public bool LockWindowSize { get; init; }
+
+    /// <summary>"system" (follow Windows, the default), "light" or "dark".</summary>
+    public string Theme { get; init; } = "system";
     public int LockedWindowWidth { get; init; }
     public int LockedWindowHeight { get; init; }
 

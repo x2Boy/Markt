@@ -24,6 +24,7 @@ public sealed partial class OfflineConfirmWindow : Window
         InitializeComponent();
         PopupWindow.Prepare(this, neverActivate: false);          // clickable, but never activated by showing it
         SystemBackdrop = new AlwaysActiveAcrylic();
+        AppTheme.Register(this);
 
         _fade = DispatcherQueue.CreateTimer();
         _fade.IsRepeating = false;

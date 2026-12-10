@@ -13,22 +13,35 @@ internal sealed class AlwaysActiveAcrylic : SystemBackdrop
 {
     private DesktopAcrylicController? _controller;
     private SystemBackdropConfiguration? _configuration;
+    private FrameworkElement? _root;
 
     protected override void OnTargetConnected(ICompositionSupportsSystemBackdrop connectedTarget, XamlRoot xamlRoot)
     {
         base.OnTargetConnected(connectedTarget, xamlRoot);
 
         _configuration = new SystemBackdropConfiguration { IsInputActive = true };          // "active" no matter what
-        if (xamlRoot.Content is FrameworkElement root) _configuration.Theme = (SystemBackdropTheme)root.ActualTheme;
+        if (xamlRoot.Content is FrameworkElement root)
+        {
+            _root = root;
+            _configuration.Theme = (SystemBackdropTheme)root.ActualTheme;
+            root.ActualThemeChanged += RootThemeChanged;       // the person can change the theme while a popup exists
+        }
 
         _controller = new DesktopAcrylicController();
         _controller.AddSystemBackdropTarget(connectedTarget);
         _controller.SetSystemBackdropConfiguration(_configuration);
     }
 
+    private void RootThemeChanged(FrameworkElement sender, object args)
+    {
+        if (_configuration is not null) _configuration.Theme = (SystemBackdropTheme)sender.ActualTheme;
+    }
+
     protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop disconnectedTarget)
     {
         base.OnTargetDisconnected(disconnectedTarget);
+        if (_root is not null) _root.ActualThemeChanged -= RootThemeChanged;
+        _root = null;
         _controller?.RemoveSystemBackdropTarget(disconnectedTarget);
         _controller?.Dispose();
         _controller = null;

@@ -24,6 +24,7 @@ public sealed partial class ToastWindow : Window
         InitializeComponent();
         PopupWindow.Prepare(this, neverActivate: true);
         SystemBackdrop = new AlwaysActiveAcrylic();
+        AppTheme.Register(this);
 
         _stay = DispatcherQueue.CreateTimer();
         _stay.IsRepeating = false;

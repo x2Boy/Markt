@@ -3,9 +3,7 @@
 ## 0.17.1
 - Trakt granted Production access: Markt now connects with its own Production Client ID, so anyone with a Trakt account can sign in. Press Connect once more after updating (the old test sign-in belongs to the old app).
 - About and Privacy pages carry Trakt's required notice and mention the GitHub update check. The Trakt logo is no longer used.
-
-## 0.17.1
-- Update test release: no changes for users. Checks that Markt can update itself from GitHub.
+- Theme: General > Theme lets you follow Windows, or always use Light or Dark. All Markt windows and popups follow it, including the title-bar buttons.
 
 ## 0.17.0
 - Installer and automatic updates (Velopack, GitHub Releases): About > Updates shows when a new version is available and "Update and restart" installs it. "Check for updates" on the General page switches the background check off.
