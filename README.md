@@ -19,16 +19,22 @@ Markt watches what you play in **PotPlayer**, works out which movie or episode i
   <img src="docs/images/history.png" width="49%" alt="History page with posters and Watched buttons" />
 </p>
 <p align="center">
+  <img src="docs/images/notification.png" width="49%" alt="The notification shown over the video when it is identified" />
+  <img src="docs/images/identify.png" width="49%" alt="The popup that asks which video this is, shown over the video" />
+</p>
+<p align="center">
   <img src="docs/images/general-dark.png" width="49%" alt="General settings in the dark theme" />
   <img src="docs/images/general-light.png" width="49%" alt="General settings in the light theme" />
 </p>
 <p align="center">
-  <img src="docs/images/notification.png" width="40%" alt="The notification shown when a video is identified" />
-  <img src="docs/images/identify.png" width="27%" alt="The popup that asks which video this is" />
-  <img src="docs/images/offline.png" width="27%" alt="Confirming videos watched while Trakt could not be reached" />
+  <img src="docs/images/offline.png" width="49%" alt="Confirming videos watched while Trakt could not be reached" />
+  <img src="docs/images/tracking.png" width="49%" alt="Tracking settings" />
 </p>
 <p align="center">
-  <img src="docs/images/tracking.png" width="49%" alt="Tracking settings" />
+  <img src="docs/images/profile-popup.png" width="49%" alt="Your Trakt profile picture, enlarged" />
+  <img src="docs/images/poster-popup.png" width="49%" alt="A poster, enlarged" />
+</p>
+<p align="center">
   <img src="docs/images/about.png" width="49%" alt="About page with the update button" />
 </p>
 
