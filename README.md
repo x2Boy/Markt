@@ -13,6 +13,25 @@ Markt watches what you play in **PotPlayer**, works out which movie or episode i
 - Ignores short looks, tiny clips and videos you only skipped through, if you choose.
 - Runs only while PotPlayer runs. No account of ours, no server, no tracking: it talks to Trakt, and to GitHub to look for a new version (you can switch that off).
 
+## Screenshots
+<p align="center">
+  <img src="docs/images/dashboard.png" width="49%" alt="Dashboard showing what is playing and the sync status" />
+  <img src="docs/images/history.png" width="49%" alt="History page with posters and Watched buttons" />
+</p>
+<p align="center">
+  <img src="docs/images/general-dark.png" width="49%" alt="General settings in the dark theme" />
+  <img src="docs/images/general-light.png" width="49%" alt="General settings in the light theme" />
+</p>
+<p align="center">
+  <img src="docs/images/notification.png" width="40%" alt="The notification shown when a video is identified" />
+  <img src="docs/images/identify.png" width="27%" alt="The popup that asks which video this is" />
+  <img src="docs/images/offline.png" width="27%" alt="Confirming videos watched while Trakt could not be reached" />
+</p>
+<p align="center">
+  <img src="docs/images/tracking.png" width="49%" alt="Tracking settings" />
+  <img src="docs/images/about.png" width="49%" alt="About page with the update button" />
+</p>
+
 ## Install
 Windows 10 (1809 or later) or Windows 11, 64-bit.
 1. Download the latest installer from the Releases page.
