@@ -11,6 +11,10 @@
 
 > **Markt uses Trakt but is not endorsed or certified by Trakt.** Markt is an independent project, not made by or affiliated with Trakt or PotPlayer. Those names belong to their owners. Markt is not the Trakt app.
 
+
+https://github.com/user-attachments/assets/5a07aea4-cbdb-4bf9-9322-64580751a8a4
+
+
 ## What it does
 - Identifies the movie or episode from the file name and what PotPlayer reports, and shows a small notification with the poster.
 - Tells Trakt what you are watching, and marks it watched when you pass 80%, following Trakt's own rules.
