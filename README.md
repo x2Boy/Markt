@@ -1,6 +1,13 @@
-# Markt
+<p align="center">
+  <img src="docs/images/logo.png" width="150" alt="Markt logo" />
+</p>
 
-Markt watches what you play in **PotPlayer**, works out which movie or episode it is, and keeps your **Trakt** history up to date, with no clicking.
+<h1 align="center">Markt</h1>
+
+<p align="center">
+  Markt watches what you play in <b>PotPlayer</b>, works out which movie or episode it is,<br />
+  and keeps your <b>Trakt</b> history up to date, with no clicking.
+</p>
 
 > **Markt uses Trakt but is not endorsed or certified by Trakt.** Markt is an independent project, not made by or affiliated with Trakt or PotPlayer. Those names belong to their owners. Markt is not the Trakt app.
 
