@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0
+- Cloudflare relay as a connection option (Connection > Connection method > "Use my Cloudflare relay"), with a "Generate key" button and a tutorial button that opens the step-by-step guide (docs/RELAY.md). Posters also go through the relay, and the Worker caches them.
+- Automatic mode now tries: normal, then the split handshake, then your relay (only if you set one up). The check is NOT done when a video starts: the launcher helper starts a short `--probe` process after Windows starts and about every 3 hours, and Markt reads the saved result (`route.json`). Always-on mode re-checks by itself.
+- Proxy: choose the type (Auto-detect, HTTP, HTTPS, SOCKS5, SOCKS4) and type the address and port in separate boxes (127.0.0.1 and 1080 by default). Auto-detect finds the active Windows proxy or a local one. The proxy and relay you typed are remembered when you switch to another method and back.
+- Fix: posters that failed once on the dashboard were never retried (a failed download was remembered for 6 hours). Failures are no longer remembered, downloads retry, and the dashboard poster keeps trying in the background. Popups wait up to 4 seconds for their poster.
+- Fix: Markt opened by hand with nothing playing stayed in the tray after closing. It now quits unless Always-on mode is chosen or PotPlayer is running.
+
 ## 0.17.1
 - Trakt granted Production access: Markt now connects with its own Production Client ID, so anyone with a Trakt account can sign in. Press Connect once more after updating (the old test sign-in belongs to the old app).
 - About and Privacy pages carry Trakt's required notice and mention the GitHub update check. The Trakt logo is no longer used.

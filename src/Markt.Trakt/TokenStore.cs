@@ -65,6 +65,15 @@ public sealed record TraktSettings(string ClientId, string? RedirectUri = null, 
 {
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true };
 
+    /// <summary>"Use my relay" (always). A saved <see cref="RelayUrl"/> alone only makes the relay the last try of Automatic.</summary>
+    public bool UseRelay { get; init; }
+
+    // What the person entered for a proxy, remembered even while another connection method is chosen, so it never has to be typed again.
+    // ProxyUrl above stays "the proxy in use": it is only set while the proxy method is chosen.
+    public string? ProxyType { get; init; }
+    public string? ProxyHost { get; init; }
+    public int? ProxyPort { get; init; }
+
     public static TraktSettings? Load(string? path = null)
     {
         path ??= MarktPaths.SettingsPath;
@@ -80,23 +89,30 @@ public sealed record TraktSettings(string ClientId, string? RedirectUri = null, 
         File.WriteAllText(path, JsonSerializer.Serialize(this, Pretty));
     }
 
-    public TraktOptions ToOptions()
+    /// <summary>
+    /// The options for the saved choices. <paramref name="route"/> is the way the connection check found in Automatic mode (null in every
+    /// other mode); <paramref name="relayKey"/> is for when the key has not been saved yet (tests, the Test button).
+    /// </summary>
+    public TraktOptions ToOptions(TraktRoute? route = null, string? relayKey = null)
     {
         var o = new TraktOptions(ClientId);
         if (!string.IsNullOrWhiteSpace(RedirectUri)) o = o with { RedirectUri = RedirectUri };
-        if (!string.IsNullOrWhiteSpace(ProxyUrl)) o = o with { ProxyUrl = ProxyUrl };
+
+        var hasRelay = !string.IsNullOrWhiteSpace(RelayUrl);
+        if (hasRelay && (UseRelay || route == TraktRoute.Relay))
+        {
+            var b = RelayUrl!.TrimEnd('/');
+            return o with { ApiBase = new Uri(b + "/api/"), AuthBase = new Uri(b + "/auth/"), RelayBase = new Uri(b + "/"),
+                            RelayKey = relayKey ?? SecretStore.Load("relay-key") };
+        }
+
+        if (!string.IsNullOrWhiteSpace(ProxyUrl)) return o with { ProxyUrl = ProxyUrl };   // a proxy replaces the handshake workarounds
+
         // Handshake splitting: "on" by default for now (project decision). Modes: always (BypassSni), auto (BypassAuto, wins
-        // over "always"), or off. A proxy replaces all of them because they cannot be combined.
-        if (string.IsNullOrWhiteSpace(ProxyUrl))
-        {
-            if (BypassAuto) o = o with { BypassAuto = true };
-            else if (BypassSni) o = o with { BypassSniFilter = true };
-        }
-        if (!string.IsNullOrWhiteSpace(RelayUrl))
-        {
-            var b = RelayUrl.TrimEnd('/');
-            o = o with { ApiBase = new Uri(b + "/api/"), AuthBase = new Uri(b + "/auth/"), RelayKey = SecretStore.Load("relay-key") };
-        }
+        // over "always"), or off. In Automatic mode the connection check says whether splitting is needed at all: when the
+        // normal way works, the automatic handler stays only as a safety net for a network that changes in the middle of a session.
+        if (BypassAuto) return route == TraktRoute.Split ? o with { BypassSniFilter = true } : o with { BypassAuto = true };
+        if (BypassSni) return o with { BypassSniFilter = true };
         return o;
     }
 }

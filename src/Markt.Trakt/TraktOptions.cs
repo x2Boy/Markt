@@ -27,6 +27,10 @@ public sealed record TraktOptions(string ClientId)
     /// <summary>Secret shared with YOUR OWN relay (docs/RELAY.md). Only allowed together with relay base URLs:
     /// it is never sent to trakt.tv itself.</summary>
     public string? RelayKey { get; init; }
+
+    /// <summary>The address of YOUR relay (for example https://markt.you.workers.dev/), when one is in use. Pictures from media.trakt.tv are then
+    /// fetched through it as well (see <see cref="RelayMediaHandler"/>).</summary>
+    public Uri? RelayBase { get; init; }
 }
 
 public static class TraktHttp
@@ -65,6 +69,13 @@ public static class TraktHttp
     /// <summary>The same network path as Trakt traffic (proxy / handshake splitting), for other services such as artwork.</summary>
     public static HttpMessageHandler CreateHandler(TraktOptions o)
     {
+        var handler = CreateRoadHandler(o);
+        // Through a relay the pictures take the relay too (media.trakt.tv is usually blocked together with api.trakt.tv).
+        return o.RelayBase is not null && o.RelayKey is not null ? new RelayMediaHandler(handler, o.RelayBase, o.RelayKey) : handler;
+    }
+
+    private static HttpMessageHandler CreateRoadHandler(TraktOptions o)
+    {
         if (!string.IsNullOrWhiteSpace(o.ProxyUrl))
         {
             var h = NewPlain();
@@ -76,6 +87,12 @@ public static class TraktHttp
         if (o.BypassSniFilter) return NewSplitting();
         return NewPlain();
     }
+
+    /// <summary>A normal connection (for the connection check).</summary>
+    public static HttpMessageHandler CreatePlainHandler() => NewPlain();
+
+    /// <summary>A connection that sends the handshake in pieces (for the connection check).</summary>
+    public static HttpMessageHandler CreateSplitHandler() => NewSplitting();
 
     // Pooled connections are dropped after two minutes, so one that died while the network was off or changed (Wi-Fi off and on,
     // a laptop that slept) is never reused; the next request opens a fresh one.

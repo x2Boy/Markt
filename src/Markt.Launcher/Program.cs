@@ -7,12 +7,16 @@ using Markt.PotPlayer;
 //   MarktLauncher.exe [video]    "PotPlayer with Markt": starts PotPlayer with the arguments it was given, makes sure Markt is running
 //                                (hidden, in the notification area), and is done. It stays nothing: no service, no loop.
 //   MarktLauncher.exe --watch    The background helper of the "automatically when PotPlayer starts" mode (see Watcher.cs).
+//   MarktLauncher.exe --probe    One check of the way to Trakt (normal / split handshake / relay), saved for Markt, then it exits.
+//                                The helper starts it after Windows starts and every 3 hours. It is a separate, short-lived process so
+//                                the helper itself stays as small as before.
 //
 // Markt closes itself when PotPlayer closes (unless it was set to be always on).
 
 var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Markt");
 
 if (args.Length == 1 && args[0].Equals("--watch", StringComparison.OrdinalIgnoreCase)) return Watcher.Run(dataDir);
+if (args.Length == 1 && args[0].Equals("--probe", StringComparison.OrdinalIgnoreCase)) return ProbeRunner.Run();
 
 var potPlayer = PotPlayerLocator.Find(MarktStarter.ReadSetting(dataDir, "app-settings.json", "PotPlayerPath"));
 if (potPlayer is null)

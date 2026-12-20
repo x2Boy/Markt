@@ -30,7 +30,7 @@ internal sealed class OfflineConfirmCoordinator(
         try
         {
             var load = posterFor(identity, ct);
-            if (await Task.WhenAny(load, Task.Delay(1500, ct)) == load) poster = await load;
+            if (await Task.WhenAny(load, Task.Delay(TimeSpan.FromSeconds(4), ct)) == load) poster = await load;
         }
         catch (Exception ex) when (ex is not OperationCanceledException) { /* no poster: the card is shown without one */ }
 

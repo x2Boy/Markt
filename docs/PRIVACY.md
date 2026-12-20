@@ -16,6 +16,8 @@ The same information is on the Privacy page inside the app.
   - the removal of a play, when you press the Watched button again on the History page.
   File names, folders, paths, stream addresses, subtitles and audio are never sent.
 - **From Trakt's picture servers (media.trakt.tv):** posters and your profile picture are downloaded by Trakt id. No file name is sent.
+- **Only if you set it up: a proxy or your own Cloudflare relay.** A proxy you name carries Markt's Trakt traffic. A relay is a program in your own Cloudflare account (see docs/RELAY.md); it can see what Markt sends to Trakt, including the sign-in token, and the posters. The relay key is stored encrypted for your Windows user.
+- **A connection check:** after Windows starts and about every 3 hours, Markt tests whether api.trakt.tv can be reached (and your relay, if any) and saves the result in `route.json` in `%LOCALAPPDATA%\Markt`. Nothing about your files or account is sent.
 - **To GitHub (github.com):** Markt asks for the list of releases to see whether a new version exists, and downloads the update when you press
   the update button. Nothing about you or your videos is sent. You can switch the check off on the General page.
 - Nothing else. No analytics, no tracking, no advertising and no crash-report upload.

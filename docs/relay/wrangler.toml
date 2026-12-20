@@ -1,0 +1,6 @@
+# Optional: deploy with the Wrangler command line instead of the dashboard (see docs/RELAY.md, "Option B").
+name = "markt-relay"
+main = "cloudflare-worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+# The key is a secret, not a setting: run   npx wrangler secret put RELAY_KEY   and paste the key from Markt.

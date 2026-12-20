@@ -104,7 +104,14 @@ public sealed partial class MainWindow : Window
         // Closing the window only hides it (Markt keeps syncing from the tray) unless that is switched off or we are quitting.
         AppWindow.Closing += (_, e) =>
         {
-            if (_exiting || !_settings.CloseToTray || _tray is null) return;
+            if (_exiting || _tray is null) return;
+            // Only Always-on needs the tray. Opened by hand with nothing playing (launcher / Open with / helper modes), closing quits.
+            if (!TrayRules.HideOnClose(_settings.CloseToTray, _settings.StartMode, PotPlayerLocator.IsRunning()))
+            {
+                _exiting = true;
+                SingleInstance.Release();
+                return;
+            }
             e.Cancel = true;
             AppWindow.Hide();
             if (_hintedTray) return;
@@ -114,6 +121,9 @@ public sealed partial class MainWindow : Window
         };
 
         _ui.TryEnqueue(async () => await ConnectHostAsync());      // start the engine right away, shown or hidden
+        // Always-on has no launcher helper, so it re-checks the way to Trakt itself (about every 3 hours; nothing runs per video).
+        _ = Task.Run(() => RouteService.RunPeriodicAsync(
+            () => StartModes.Normalize(_settings.StartMode) == StartModes.Always ? TraktSettings.Load() : null, TimeSpan.FromHours(3), _cts.Token));
         if (_startedInTray) AddLog("Started in the notification area.");
         Closed += (_, _) =>
         {
@@ -369,24 +379,101 @@ public sealed partial class MainWindow : Window
             var c = ConnectionRules.From(_trakt);
             ClientIdBox.Text = AppInfo.IsBuiltIn(c.ClientId) ? "" : c.ClientId;
             NetworkModeBox.SelectedIndex = (int)c.Mode;
-            ProxyBox.Text = c.ProxyUrl ?? "";
+            // Everything typed before is kept, whichever mode is chosen now.
+            ProxyTypeBox.SelectedIndex = (int)c.ProxyKind;
+            ProxyHostBox.Text = c.ProxyHost;
+            ProxyPortBox.Text = c.ProxyPort.ToString();
+            RelayUrlBox.Text = c.RelayUrl ?? "";
+            RelayKeyBox.Text = SecretStore.Load("relay-key") ?? "";
         }
         else
         {
             NetworkModeBox.SelectedIndex = (int)NetworkMode.Automatic;   // the best default for a new setup
+            ProxyTypeBox.SelectedIndex = (int)ProxyKind.Socks5;
+            ProxyHostBox.Text = ProxyEndpoint.DefaultHost;
+            ProxyPortBox.Text = ProxyEndpoint.DefaultPort.ToString();
         }
-        ProxyRow.Visibility = Show(NetworkModeBox.SelectedIndex == (int)NetworkMode.Proxy);
+        UpdateConnectionRows();
         _loadingConnection = false;
     }
 
-    private ConnectionSettings ReadConnection() =>
-        new(AppInfo.EffectiveClientId(ClientIdBox.Text), (NetworkMode)Math.Max(0, NetworkModeBox.SelectedIndex), ProxyBox.Text.Trim());
+    private ProxyKind SelectedProxyKind => (ProxyKind)Math.Max(0, ProxyTypeBox.SelectedIndex);
 
-    private void NetworkMode_Changed(object sender, SelectionChangedEventArgs e)
+    /// <summary>Shows the rows that belong to the chosen method; Auto-detect fills the address boxes itself and locks them.</summary>
+    private void UpdateConnectionRows()
+    {
+        var mode = (NetworkMode)Math.Max(0, NetworkModeBox.SelectedIndex);
+        ProxyRow.Visibility = Show(mode == NetworkMode.Proxy);
+        RelayRow.Visibility = Show(mode == NetworkMode.Relay);
+        var auto = SelectedProxyKind == ProxyKind.Auto;
+        ProxyHostBox.IsEnabled = !auto;
+        ProxyPortBox.IsEnabled = !auto;
+    }
+
+    private ConnectionSettings ReadConnection(string? proxyUrl = null)
+    {
+        var kind = SelectedProxyKind;
+        var host = ProxyHostBox.Text.Trim();
+        var port = int.TryParse(ProxyPortBox.Text.Trim(), out var p) ? p : ProxyEndpoint.DefaultPort;
+        return new(AppInfo.EffectiveClientId(ClientIdBox.Text), (NetworkMode)Math.Max(0, NetworkModeBox.SelectedIndex), proxyUrl ?? ProxyEndpoint.Build(kind, host, port))
+        {
+            ProxyKind = kind,
+            ProxyHost = host.Length == 0 ? ProxyEndpoint.DefaultHost : host,
+            ProxyPort = port,
+            RelayUrl = RelayUrlBox.Text.Trim(),
+            RelayKey = RelayKeyBox.Text.Trim(),
+        };
+    }
+
+    private async void NetworkMode_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (ProxyRow is null || _loadingConnection) return;
-        ProxyRow.Visibility = Show(NetworkModeBox.SelectedIndex == (int)NetworkMode.Proxy);
+        UpdateConnectionRows();
+        if (NetworkModeBox.SelectedIndex == (int)NetworkMode.Proxy && SelectedProxyKind == ProxyKind.Auto) await DetectProxyIntoBoxesAsync(quiet: true);
     }
+
+    private async void ProxyType_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProxyRow is null || _loadingConnection) return;
+        UpdateConnectionRows();
+        if (SelectedProxyKind == ProxyKind.Auto) await DetectProxyIntoBoxesAsync(quiet: false);
+    }
+
+    /// <summary>Looks for the proxy that is active on this computer and shows it in the boxes. Returns it, or null when none was found.</summary>
+    private async Task<DetectedProxy?> DetectProxyIntoBoxesAsync(bool quiet)
+    {
+        try
+        {
+            if (!quiet) Info("Looking for an active proxy on this computer...");
+            var found = await Task.Run(() => ProxyDetector.DetectAsync(ct: _cts.Token));
+            if (found is null)
+            {
+                if (!quiet) Info("No active proxy was found. Pick a type and enter the address and port yourself.", InfoBarSeverity.Warning);
+                return null;
+            }
+            _loadingConnection = true;
+            ProxyHostBox.Text = found.Host;
+            ProxyPortBox.Text = found.Port.ToString();
+            _loadingConnection = false;
+            if (!quiet) Info($"Found {ProxyEndpoint.Name(found.Kind).ToUpperInvariant()} proxy {found.Host}:{found.Port} ({found.Source}).", InfoBarSeverity.Success);
+            return found;
+        }
+        catch (OperationCanceledException) { return null; }
+        catch (Exception ex)
+        {
+            Info($"{ex.GetType().Name}: {ex.Message}", InfoBarSeverity.Error);
+            return null;
+        }
+        finally { _loadingConnection = false; }
+    }
+
+    private void GenerateRelayKey_Click(object sender, RoutedEventArgs e)
+    {
+        RelayKeyBox.Text = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        Info("A new key was made. Put the same key in your Cloudflare relay as the secret RELAY_KEY (the tutorial shows where), then press Test.");
+    }
+
+    private void RelayTutorial_Click(object sender, RoutedEventArgs e) => OpenUrl(AppInfo.RepositoryUrl + "/blob/main/docs/RELAY.md");
 
     /// <summary>The result of whatever was just pressed: right under the page title, and also written to the Activity page.</summary>
     private void Info(string message, InfoBarSeverity severity = InfoBarSeverity.Informational)
@@ -408,25 +495,51 @@ public sealed partial class MainWindow : Window
         AddLog("Integration: " + message);
     }
 
-    /// <summary>Validates what is on the page; says what is wrong when it is not usable.</summary>
-    private bool TryReadValid(out ConnectionSettings settings)
+    /// <summary>Validates what is on the page (finding the proxy first when Auto-detect is chosen); says what is wrong when it is not usable.</summary>
+    private async Task<ConnectionSettings?> ReadValidAsync()
     {
-        settings = ReadConnection();
+        string? proxyUrl = null;
+        if ((NetworkMode)Math.Max(0, NetworkModeBox.SelectedIndex) == NetworkMode.Proxy)
+        {
+            if (SelectedProxyKind == ProxyKind.Auto)
+            {
+                var found = await DetectProxyIntoBoxesAsync(quiet: true);
+                if (found is null)
+                {
+                    Info("No active proxy was found on this computer. Pick a type (HTTP, HTTPS, SOCKS5 or SOCKS4) and enter the address and port.", InfoBarSeverity.Warning);
+                    return null;
+                }
+                proxyUrl = found.Url;
+            }
+            else if (ProxyEndpoint.Validate(SelectedProxyKind, ProxyHostBox.Text, ProxyPortBox.Text) is { } bad)
+            {
+                Info(bad, InfoBarSeverity.Warning);
+                return null;
+            }
+        }
+        var settings = ReadConnection(proxyUrl);
         if (ConnectionRules.Validate(settings) is { } problem)
         {
             Info(problem, InfoBarSeverity.Warning);
-            return false;
+            return null;
         }
-        return true;
+        return settings;
+    }
+
+    /// <summary>Remembers the relay key (encrypted for this Windows user) when one is typed; an emptied box removes it.</summary>
+    private static void SaveRelayKey(ConnectionSettings c)
+    {
+        if (string.IsNullOrEmpty(c.RelayKey)) SecretStore.Delete("relay-key");
+        else SecretStore.Save("relay-key", c.RelayKey);
     }
 
     private async void TestConnection_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (!TryReadValid(out var c)) return;
+            if (await ReadValidAsync() is not { } c) return;
             Info("Testing the connection...");
-            var result = await ConnectionService.TestAsync(ConnectionRules.ApplyTo(_trakt, c), _cts.Token);
+            var result = await ConnectionService.TestAsync(ConnectionRules.ApplyTo(_trakt, c), _cts.Token, relayKey: c.RelayKey);
             Info(result.Message, result.Ok ? InfoBarSeverity.Success : InfoBarSeverity.Error);
         }
         catch (Exception ex)
@@ -439,7 +552,8 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            if (!TryReadValid(out var c)) return;
+            if (await ReadValidAsync() is not { } c) return;
+            SaveRelayKey(c);
             _trakt = ConnectionRules.ApplyTo(_trakt, c);
             _trakt.Save();
             Info("Saved. Reconnecting...");
@@ -457,7 +571,8 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            if (!TryReadValid(out var c)) return;
+            if (await ReadValidAsync() is not { } c) return;
+            SaveRelayKey(c);
             _trakt = ConnectionRules.ApplyTo(_trakt, c);
             _trakt.Save();
 
@@ -1127,9 +1242,12 @@ public sealed partial class MainWindow : Window
     private void ShowToast(UserNotification n, bool force = false) => _ = ShowToastAsync(n, force);
 
     /// <summary>
-    /// Shows the popup. If it is about something with a poster, the poster is used when it is ready within 1.5 seconds (usually
+    /// Shows the popup. If it is about something with a poster, the poster is used when it is ready within 4 seconds (usually
     /// it is already saved); otherwise the popup appears at once with its status icon and no empty poster frame.
     /// </summary>
+    /// <summary>How long a popup waits for its poster. It shows the moment the poster is ready, so this only matters when the download is slow.</summary>
+    private static readonly TimeSpan PosterWait = TimeSpan.FromSeconds(4);
+
     private async Task ShowToastAsync(UserNotification n, bool force)
     {
         if (!force && !_settings.ShowNotifications) return;
@@ -1139,7 +1257,7 @@ public sealed partial class MainWindow : Window
             if (n.Identity is { } identity && _settings.ShowArtwork && _host?.Artwork is { } artwork)
             {
                 var load = artwork.GetListPosterAsync(identity, _cts.Token);
-                if (await Task.WhenAny(load, Task.Delay(1500)) == load) poster = await load;
+                if (await Task.WhenAny(load, Task.Delay(PosterWait)) == load) poster = await load;
             }
             (_toast ??= new ToastWindow()).Show(n, poster);
         }

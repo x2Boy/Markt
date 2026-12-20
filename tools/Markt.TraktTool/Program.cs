@@ -256,7 +256,7 @@ static int SetRelay(string[] args)
     if (saved is null) { Console.WriteLine("Run setup first."); return 1; }
     if (args.Length >= 2 && args[1].Equals("none", StringComparison.OrdinalIgnoreCase))
     {
-        (saved with { RelayUrl = null }).Save();
+        (saved with { RelayUrl = null, UseRelay = false }).Save();
         SecretStore.Delete("relay-key");
         Console.WriteLine("Relay cleared; Markt talks to Trakt directly again.");
         return 0;
@@ -268,7 +268,7 @@ static int SetRelay(string[] args)
     }
     if (u.Host.EndsWith("trakt.tv", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine("That is Trakt itself, not a relay."); return 1; }
     SecretStore.Save("relay-key", args[2]);
-    (saved with { RelayUrl = args[1] }).Save();
+    (saved with { RelayUrl = args[1].TrimEnd('/'), UseRelay = true }).Save();
     Console.WriteLine($"Using your relay at {u.Host}. Your Trakt sign-in token will pass through it, so only use a relay you run yourself.");
     return 0;
 }

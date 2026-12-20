@@ -60,16 +60,29 @@ public sealed class MarktHost
         var saved = TraktSettings.Load();
         if (saved is null) return new HostStartup(null, "Trakt is not set up yet. Open Connection, add your Client ID and press Connect.");
 
-        var options = saved.ToOptions();
+        // Automatic mode: the way to Trakt that works on this network was found by a short check after the start of Windows (and every few
+        // hours since), so this normally just reads the answer. An "auto" proxy is looked up again, in case its port changed.
+        string? connectionNote = null;
+        TraktRoute? route = null;
+        try
+        {
+            var resolved = await RouteService.ResolveAsync(saved, ct: ct);
+            saved = resolved.Settings;
+            route = resolved.Route;
+            connectionNote = resolved.Note.Length > 0 ? resolved.Note : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { /* keep the saved settings */ }
+
+        var options = saved.ToOptions(route);
         var http = TraktHttp.CreateClient(options);
         var tokens = new TraktTokenManager(new DpapiTokenStore(), new TraktAuthClient(http, options));
         var api = new TraktApiClient(http, tokens);
 
-        string? warning = null;
+        string? warning = connectionNote;
         try { await tokens.GetAccessTokenAsync(ct); }
         catch (NotSignedInException) { return new HostStartup(null, "Not signed in to Trakt yet. Open Connection and press Connect."); }
         catch (ReauthenticationRequiredException) { return new HostStartup(null, "Your Trakt sign-in expired. Open Connection and press Connect to sign in again."); }
-        catch (HttpRequestException) { warning = "Could not reach Trakt right now; continuing (it will retry when needed)."; }
+        catch (HttpRequestException) { warning = (connectionNote is null ? "" : connectionNote + ". ") + "Could not reach Trakt right now; continuing (it will retry when needed)."; }
 
         return new HostStartup(new MarktHost(api, options, settings, prompt, warning, offlineConfirm), null);
     }

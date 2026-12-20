@@ -44,7 +44,7 @@ public class ImageCacheTests : TempFolderTest
     {
         var handler = new StubHandler(respond ?? (_ => StubHandler.Bytes(1, 2, 3)));
         var clock = new TestClock(T0);
-        return (new ImageCache(new HttpClient(handler), Path.Combine(Dir, "img"), TimeSpan.FromDays(30), clock), handler, clock);
+        return (new ImageCache(new HttpClient(handler), Path.Combine(Dir, "img"), TimeSpan.FromDays(30), clock, retryWaits: new[] { TimeSpan.Zero, TimeSpan.Zero }), handler, clock);
     }
 
     [Fact]
@@ -196,10 +196,10 @@ public class ArtworkServiceTests : TempFolderTest
         Func<HttpRequestMessage, HttpResponseMessage>? respond = null, Dictionary<int, int>? seasons = null)
     {
         var http = new StubHandler(respond ?? (_ => StubHandler.Bytes(7, 7, 7)));
-        var cache = new ImageCache(new HttpClient(http), Path.Combine(Dir, "img"));
+        var cache = new ImageCache(new HttpClient(http), Path.Combine(Dir, "img"), retryWaits: new[] { TimeSpan.Zero, TimeSpan.Zero });
         var lookups = new List<int>();
         var map = (IReadOnlyDictionary<int, int>)(seasons ?? new Dictionary<int, int> { [3] = 195302 });
-        var service = new ArtworkService(cache, (show, _) => { lookups.Add(show); return Task.FromResult(map); }, Path.Combine(Dir, "seasons.json"));
+        var service = new ArtworkService(cache, (show, _) => { lookups.Add(show); return Task.FromResult(map); }, Path.Combine(Dir, "seasons.json"), heroRetries: Array.Empty<TimeSpan>());
         return (service, http, lookups);
     }
 
@@ -327,11 +327,11 @@ public class ArtworkServiceTests : TempFolderTest
     public async Task A_network_problem_is_reported_through_the_event_and_never_thrown()
     {
         var http = new StubHandler(_ => throw new HttpRequestException("offline"));
-        var cache = new ImageCache(new HttpClient(http), Path.Combine(Dir, "img"));
+        var cache = new ImageCache(new HttpClient(http), Path.Combine(Dir, "img"), retryWaits: new[] { TimeSpan.Zero, TimeSpan.Zero });
         var s = new ArtworkService(cache, (_, _) => throw new HttpRequestException("offline"), Path.Combine(Dir, "seasons.json"));
         string? problem = null;
         s.Problem += m => problem = m;
-        await s.LoadHeroAsync(Episode, ArtworkKind.Poster, _ => { }, CancellationToken.None);
+        await s.LoadHeroAsync(Episode, ArtworkKind.Poster, _ => { }, CancellationToken.None, Array.Empty<TimeSpan>());
         Assert.Equal("offline", problem);
     }
 

@@ -367,7 +367,7 @@ public class RelayAndProxyTests
     public void Settings_translate_into_options()
     {
         Assert.Equal("socks5://127.0.0.1:1080", new TraktSettings("id", null, "socks5://127.0.0.1:1080").ToOptions().ProxyUrl);
-        var relay = new TraktSettings("id", RelayUrl: "https://r.example/").ToOptions();
+        var relay = new TraktSettings("id", RelayUrl: "https://r.example/") { UseRelay = true }.ToOptions();
         Assert.Equal("https://r.example/api/", relay.ApiBase.ToString());
         Assert.Equal("https://r.example/auth/", relay.AuthBase.ToString());
     }

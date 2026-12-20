@@ -310,20 +310,43 @@
                                 <HyperlinkButton Content="Create your own Trakt app (optional)" NavigateUri="https://trakt.tv/oauth/applications" />
 
                                 <TextBlock Text="How Markt reaches Trakt" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,2" />
-                                <ctl:SettingRow Header="Connection method"
-                                                Description="Some networks cut the secure connection to Trakt. Automatic uses a normal connection and switches to sending the handshake in pieces only if the normal one is cut. Press Test to see which one works here."
+                                <ctl:SettingRow x:Name="MethodRow" Header="Connection method"
+                                                Description="Some networks cut the secure connection to Trakt. Automatic tries a normal connection, then sends the handshake in pieces, and uses your Cloudflare relay last if you set one up. Markt checks this once after each start of Windows and then about every 3 hours, never when a video starts. Press Test to see which one works here."
                                                 Glyph="&#xE701;">
                                     <ComboBox x:Name="NetworkModeBox" Width="250" SelectionChanged="NetworkMode_Changed">
                                         <ComboBoxItem Content="Automatic (recommended)" />
                                         <ComboBoxItem Content="Always split the handshake" />
                                         <ComboBoxItem Content="Normal (no workaround)" />
                                         <ComboBoxItem Content="Use a proxy" />
+                                        <ComboBoxItem Content="Use my Cloudflare relay" />
                                     </ComboBox>
                                 </ctl:SettingRow>
-                                <ctl:SettingRow x:Name="ProxyRow" Header="Proxy address"
-                                                Description="For example socks5://127.0.0.1:1080 or http://127.0.0.1:8080. A proxy replaces the handshake workaround."
+                                <ctl:SettingRow x:Name="ProxyRow" Header="Proxy"
+                                                Description="Pick the type, then the address and the port. Auto-detect looks for the proxy that is active on this computer (the Windows proxy, or a local one such as 127.0.0.1:10810). A proxy replaces the handshake workaround."
                                                 Glyph="&#xE774;" Visibility="Collapsed">
-                                    <TextBox x:Name="ProxyBox" Width="260" PlaceholderText="socks5://127.0.0.1:1080" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <ComboBox x:Name="ProxyTypeBox" Width="130" SelectionChanged="ProxyType_Changed">
+                                            <ComboBoxItem Content="Auto-detect" />
+                                            <ComboBoxItem Content="HTTP" />
+                                            <ComboBoxItem Content="HTTPS" />
+                                            <ComboBoxItem Content="SOCKS5" />
+                                            <ComboBoxItem Content="SOCKS4" />
+                                        </ComboBox>
+                                        <TextBox x:Name="ProxyHostBox" Width="150" PlaceholderText="127.0.0.1" AutomationProperties.Name="Proxy address" />
+                                        <TextBox x:Name="ProxyPortBox" Width="80" PlaceholderText="1080" InputScope="Number" AutomationProperties.Name="Proxy port" />
+                                    </StackPanel>
+                                </ctl:SettingRow>
+                                <ctl:SettingRow x:Name="RelayRow" Header="Your Cloudflare relay"
+                                                Description="The address of your relay (for example https://markt-relay.yourname.workers.dev) and its key. The relay sees your Trakt sign-in, so only use one you made yourself."
+                                                Glyph="&#xE753;" Visibility="Collapsed">
+                                    <StackPanel Spacing="8" HorizontalAlignment="Right">
+                                        <TextBox x:Name="RelayUrlBox" Width="320" PlaceholderText="https://markt-relay.yourname.workers.dev" AutomationProperties.Name="Relay address" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                            <TextBox x:Name="RelayKeyBox" Width="212" PlaceholderText="Relay key" AutomationProperties.Name="Relay key" />
+                                            <Button Content="Generate key" Click="GenerateRelayKey_Click" />
+                                        </StackPanel>
+                                        <HyperlinkButton x:Name="RelayTutorialButton" Content="Tutorial: set up your relay" Click="RelayTutorial_Click" HorizontalAlignment="Right" />
+                                    </StackPanel>
                                 </ctl:SettingRow>
                                 <ctl:SettingRow Header="Check and apply"
                                                 Description="Test reaches Trakt with these settings. Apply saves them and reconnects straight away."

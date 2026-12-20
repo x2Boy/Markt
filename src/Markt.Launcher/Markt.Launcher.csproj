@@ -4,5 +4,9 @@
     <AssemblyName>MarktLauncher</AssemblyName>
     <ApplicationIcon>Launcher.ico</ApplicationIcon>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="..\Markt.PotPlayer\Markt.PotPlayer.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Markt.PotPlayer\Markt.PotPlayer.csproj" />
+    <!-- only used by the probe option (the connection check), which runs in its own short-lived process: the helper itself never loads it -->
+    <ProjectReference Include="..\Markt.Trakt\Markt.Trakt.csproj" />
+  </ItemGroup>
 </Project>
