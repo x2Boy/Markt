@@ -209,7 +209,7 @@ public sealed partial class MainWindow : Window
             identify.NeedsAttention += request => _ui.TryEnqueue(() => ShowAttentionToast(request));
             host.Log += AddLog;
             host.ArtworkProblem += m => _ui.TryEnqueue(() => ArtworkStatusText.Text = "Problem with pictures: " + m);
-            host.History.Changed += () => _ui.TryEnqueue(RefreshHistory);
+            host.History.Changed += () => QueueHistoryRefresh();
             host.Presenter.DashboardChanged += d => _ui.TryEnqueue(() => ShowDashboard(d));
             host.Presenter.TrayChanged += t => _ui.TryEnqueue(() => ShowTray(t));
             host.Presenter.NotificationRaised += n =>
@@ -886,36 +886,62 @@ public sealed partial class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ history
-    private void RefreshHistory()
+    private bool _historyRefreshQueued;
+
+    /// <summary>
+    /// Asks for the list to be rebuilt. Many asks close together (every item Trakt answers about) become one rebuild, so the page never
+    /// rebuilds its hundred rows (and reloads their pictures) more often than it needs to.
+    /// </summary>
+    private void QueueHistoryRefresh(bool check = true)
+    {
+        if (_historyRefreshQueued) return;
+        _historyRefreshQueued = true;
+        _ui.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _historyRefreshQueued = false;
+            if (!_cts.IsCancellationRequested) RefreshHistory(check);
+        });
+    }
+
+    private void RefreshHistory() => RefreshHistory(check: true);
+
+    private void RefreshHistory(bool check)
     {
         HistoryHost.Children.Clear();
-        var entries = _host?.History.Entries.Take(100).ToList() ?? new List<HistoryEntry>();
-        HistoryEmptyText.Visibility = Show(entries.Count == 0);
-        foreach (var entry in entries) HistoryHost.Children.Add(BuildHistoryRow(entry));
-        if (_host is not null && entries.Any(e => !_host.IsWatchChecked(e))) _ = CheckWatchedOnTraktAsync();
+        var items = _host is null ? new List<HistoryItem>()
+            : HistoryStore.Items(_host.History.Entries, _settings.UniqueHistory).Take(100).ToList();
+        var entries = items.Select(i => i.Entry).ToList();
+        HistoryEmptyText.Visibility = Show(items.Count == 0);
+        foreach (var item in items) HistoryHost.Children.Add(BuildHistoryRow(item.Entry, item.Plays));
+        if (check && _host is not null && entries.Any(e => !_host.IsWatchChecked(e))) _ = CheckWatchedOnTraktAsync();
     }
 
     private bool _checkingWatched;
 
     /// <summary>
     /// The History buttons must tell the truth about Trakt: an item watched on any device is "Watched". Until Trakt has answered for an
-    /// item its button shows "Checking Trakt..."; this usually takes a second or two for the whole list.
+    /// item its button shows "Checking Trakt..."; this usually takes a second or two for the whole list. It makes a few passes at most and
+    /// then stops for good: the list is rebuilt afterwards WITHOUT starting another check, so nothing here can ever go round in a circle.
     /// </summary>
     private async Task CheckWatchedOnTraktAsync()
     {
         if (_checkingWatched || _host is not { } host) return;
         _checkingWatched = true;
-        try { await host.RefreshWatchedFromTraktAsync(() => _ui.TryEnqueue(RefreshHistory), _cts.Token); }
+        try
+        {
+            await host.RefreshWatchedFromTraktAsync(() => QueueHistoryRefresh(check: false), _cts.Token,
+                () => HistoryStore.Items(host.History.Entries, _settings.UniqueHistory).Take(100).Select(i => i.Entry).ToList());
+        }
         catch (OperationCanceledException) { }
         catch (Exception ex) { AddLog("Checking watched items on Trakt: " + ex.Message); }
         finally
         {
             _checkingWatched = false;
-            _ui.TryEnqueue(RefreshHistory);
+            if (!_cts.IsCancellationRequested) QueueHistoryRefresh(check: false);
         }
     }
 
-    private HistoryRow BuildHistoryRow(HistoryEntry e)
+    private HistoryRow BuildHistoryRow(HistoryEntry e, int plays = 1)
     {
         var row = new HistoryRow();
         var subtitle = e.Kind == "episode"
@@ -929,15 +955,33 @@ public sealed partial class MainWindow : Window
             "sequence" => "next-episode guess, confirmed by you",
             _ => e.Source,
         };
-        row.Fill(e.Title, subtitle, $"{e.At.ToLocalTime():g}  ·  {how}", e.Status);
+        var detail = $"{e.At.ToLocalTime():g}  ·  {how}" + (plays > 1 ? $"  ·  played {plays} times" : "");
         var watched = _host?.History.IsWatched(e) ?? HistoryStatus.IsWatched(e.Status);
-        row.Fill(e.Title, subtitle, $"{e.At.ToLocalTime():g}  ·  {how}", watched ? HistoryStatus.Watched : e.Status);
+        row.Fill(e.Title, subtitle, detail, watched ? HistoryStatus.Watched : e.Status);
+        row.SetPlayable(_host?.PlayLocationFor(e) is not null);
+        row.PlayClicked += () => PlayFromHistory(e);
         if (!watched && _host is { } checkedHost && !checkedHost.IsWatchChecked(e)) row.SetWatched(false, busy: true, busyText: "Checking Trakt...");
         else row.SetWatched(watched);
         row.MarkWatchedClicked += () => _ = ToggleWatchedAsync(row, e);
         row.PosterClicked += () => _ = ShowBigPosterAsync(e);
         _ = LoadRowPosterAsync(row, e);
         return row;
+    }
+
+    /// <summary>The History page's Play button: opens the item in PotPlayer again, and says so in a popup when it cannot.</summary>
+    private void PlayFromHistory(HistoryEntry entry)
+    {
+        if (_host is not { } host) return;
+        string? problem = host.Play(entry) switch
+        {
+            PlayStart.Started => null,
+            PlayStart.FileMissing => "The file is not there any more. It may have been moved or renamed, or its drive is not connected.",
+            PlayStart.PotPlayerNotFound => "PotPlayer was not found. Choose it on the Integration page.",
+            PlayStart.NotPlayable => "Markt has no saved address for this one yet. Play it once from PotPlayer.",
+            _ => "PotPlayer could not be started.",
+        };
+        if (problem is not null)
+            ShowToast(new UserNotification(NotificationKind.Info, entry.Title, null, new[] { problem }) with { Identity = entry.ToIdentity() }, force: true);
     }
 
     /// <summary>
@@ -1084,7 +1128,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void ClearHistory_Click(object sender, RoutedEventArgs e) => _host?.History.Clear();
+    private void ClearHistory_Click(object sender, RoutedEventArgs e) => _host?.ClearHistory();
 
     // ------------------------------------------------------------------ tracking settings
     private void ApplySettingsToUi()
@@ -1102,6 +1146,7 @@ public sealed partial class MainWindow : Window
         ThemeBox.SelectedIndex = AppTheme.ToIndex(_settings.Theme);
         NotificationsToggle.IsOn = _settings.ShowNotifications;
         CloseToTrayToggle.IsOn = _settings.CloseToTray;
+        UniqueHistoryToggle.IsOn = _settings.UniqueHistory;
         var notifyOnly = IdentifyModes.Normalize(_settings.IdentifyMode) == IdentifyModes.Notify;
         IdentifyNotifyRadio.IsChecked = notifyOnly;
         IdentifyPopupRadio.IsChecked = !notifyOnly;
@@ -1137,6 +1182,7 @@ public sealed partial class MainWindow : Window
             .ToList();
 
         var extensionsChanged = !_settings.Extensions.SequenceEqual(extensions);
+        var historyViewChanged = _settings.UniqueHistory != UniqueHistoryToggle.IsOn;
         var locking = LockSizeToggle.IsOn;
         var lockWidth = _settings.LockedWindowWidth;
         var lockHeight = _settings.LockedWindowHeight;
@@ -1165,6 +1211,7 @@ public sealed partial class MainWindow : Window
             TrackOffline = OfflineToggle.IsOn,
             ShowNotifications = NotificationsToggle.IsOn,
             CloseToTray = CloseToTrayToggle.IsOn,
+            UniqueHistory = UniqueHistoryToggle.IsOn,
             IdentifyMode = IdentifyNotifyRadio.IsChecked == true ? IdentifyModes.Notify : IdentifyModes.Popup,
             HeroPicture = HeroBackdropRadio.IsChecked == true ? "backdrop" : "poster",
         };
@@ -1173,6 +1220,7 @@ public sealed partial class MainWindow : Window
         ApplyWindowLock();
         _store.Save(_settings);
         _host?.UpdateSettings(_settings);   // takes effect immediately
+        if (historyViewChanged) QueueHistoryRefresh();
         if (extensionsChanged) SyncOpenWith();
     }
 

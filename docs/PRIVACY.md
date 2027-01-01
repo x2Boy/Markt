@@ -24,7 +24,7 @@ The same information is on the Privacy page inside the app.
 
 ## What Markt keeps on your PC
 In the folder `%LOCALAPPDATA%\Markt`: your settings, remembered identifications (a video and the Trakt item you chose for it), a history list of what
-was identified, short notes about videos you watched while Trakt could not be reached, saved pictures (kept for 30 days), and your Trakt sign-in,
+was identified, where each of those was last played from (the file path or stream address, only so the History page's Play button can open it again), short notes about videos you watched while Trakt could not be reached, saved pictures (kept for 30 days), and your Trakt sign-in,
 which is encrypted with Windows data protection and can only be read by your Windows user. Markt's own files stay on your PC; the author never receives them.
 
 ## Your Trakt account

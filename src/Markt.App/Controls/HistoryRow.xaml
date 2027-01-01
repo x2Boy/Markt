@@ -46,7 +46,16 @@
                            TextAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <!-- "Mark as watched" until it is watched; then the same button reads "Watched" and cannot be pressed -->
-                <Button x:Name="WatchedButton" HorizontalAlignment="Right" Padding="12,5,12,5" Click="WatchedButton_Click" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <!-- opens it in PotPlayer again (a stream as a stream); PotPlayer carries on from where it was left -->
+                    <Button x:Name="PlayButton" Padding="12,5,12,5" Click="PlayButton_Click" AutomationProperties.Name="Play in PotPlayer">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE768;" FontSize="12" />
+                            <TextBlock Text="Play" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="WatchedButton" Padding="12,5,12,5" Click="WatchedButton_Click" />
+                </StackPanel>
             </StackPanel>
         </Grid>
     </Border>

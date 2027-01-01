@@ -340,6 +340,7 @@ https://media.trakt.tv/users/{userId}/avatar.webp            profile picture
 - `pending.json` finished items not yet delivered
 - `offline-watches.json` videos watched without a connection, waiting for the person to confirm (file names; never sent)
 - `history.json` what was recognised (last 500; titles and ids, never paths)
+- `playlinks.json` where each History item was last played from (full path or stream address, for the Play button; local only, newest 500)
 - `profile.json` last known Trakt name and picture address (shown instantly at start; refreshed from Trakt with retries)
 - `cache\images\*` pictures (30 days), `cache\season-index.json`
 
@@ -594,3 +595,5 @@ Design to follow once the repository is public:
 - **v0.17.1**: `AppInfo.DefaultClientId` is the PRODUCTION Client ID (granted 2026-12-11). `RetiredClientIds` lists the two old Development IDs; a saved one is ignored (`AppInfo.IsBuiltIn`), so testers fall back to the built-in ID. Tokens from the old app do not refresh under the new ID: the person presses Connect again.
 
 - **v0.18.0**: Connection routing. `Markt.Trakt`: `ProxyEndpoint` (type + host + port, `Build`/`TryParse`/`Validate`), `ProxyDetector` (Windows proxy, then real SOCKS5/HTTP handshakes on common local ports), `TraktRoute`/`RouteCache` (`%LOCALAPPDATA%\Markt\route.json`, fresh for 3 h and the same Windows boot), `RouteProbe`/`RouteService` (normal, split, relay probed at once, first in that order wins), `RelayMediaHandler` (posters through the relay `/media/`). The launcher helper (`Watcher`) spawns `MarktLauncher.exe --probe` (`ProbeRunner`) 20 s after it starts and every 3 h, so the helper stays small and nothing runs per video. `MarktHost.StartAsync` reads the cache (probes inline only when stale); Always-on mode refreshes in-process. `ImageCache` no longer remembers failures (only 404/410 for 10 min) and retries; `ArtworkService.LoadHeroAsync` retries in the background. `TrayRules.HideOnClose` decides tray vs quit on close.
+
+- **v0.19.0**: History page. Play button (`HistoryRow.PlayClicked` -> `MarktHost.Play` -> `PotPlayerPlayer.Play`): the location comes from `PlayLinkStore` (`playlinks.json`, written when `Identified.Location` is reported; falls back to a file or stream in `identities.json` for older items). `PotPlayerPlayer` accepts only a drive/UNC path that exists or a stream address with an allowed scheme, and starts PotPlayer with one argument and no shell. Setting `UniqueHistory` (General page): `HistoryStore.Items(entries, unique)` collapses the list at display time only (latest play per item, with the play count); nothing is deleted. `Clear history` also clears `playlinks.json` (`MarktHost.ClearHistory`).

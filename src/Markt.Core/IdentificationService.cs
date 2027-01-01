@@ -31,6 +31,9 @@ public sealed class IdentificationService(
 
         var paths = locator.Candidates(windowTitle);
         var location = paths.Count == 1 ? paths[0] : null; // full path or stream URL; null if unknown/ambiguous
+        // Only for the History Play button: when several remembered addresses share this name (typical for streams called
+        // "master.m3u8" or "index.m3u8") the most recent one is the best guess. It is never used to identify anything.
+        var playLocation = location ?? paths.FirstOrDefault();
 
         var skip = TrackingPolicy.Evaluate(location ?? name, duration, settings());
         if (skip != SkipReason.None) return new Skipped(skip);
@@ -39,7 +42,7 @@ public sealed class IdentificationService(
         var key = KeyFor(name, location);
         var known = memory.Get(key);
         if (known is { Ignored: true }) return new Skipped(SkipReason.IgnoredByUser);
-        if (known?.Identity is { } remembered) return new Identified(remembered, null, "memory");
+        if (known?.Identity is { } remembered) return new Identified(remembered, null, "memory", playLocation);
 
         // ---- local parsing (nothing leaves the PC) ----
         var fileName = name;
@@ -78,7 +81,7 @@ public sealed class IdentificationService(
             if (result is { Decision: MatchDecision.AutoAccept, Best: { } best })
             {
                 var r = await ResolveAsync(best.Candidate, parsed.Season, parsed.Episodes.Count > 0 ? parsed.Episodes[0] : null, ct);
-                if (r is not null) return Finish(key, folderKey, r, best.Confidence, "auto", remember);
+                if (r is not null) return Finish(key, folderKey, r, best.Confidence, "auto", remember, playLocation);
                 reason = "The episode was not found on Trakt.";
             }
         }
@@ -102,7 +105,7 @@ public sealed class IdentificationService(
                     {
                         var identity = new MediaIdentity(new EpisodeTarget(info.TraktId), cs.Episode.ShowTitle, null,
                             info.Season, info.Number, info.Title, showId, cs.Episode.TmdbId);
-                        return Finish(key, folderKey, new Resolved(identity, cs.Episode), null, "sequence", remember);
+                        return Finish(key, folderKey, new Resolved(identity, cs.Episode), null, "sequence", remember, playLocation);
                     }
                     suggestion = null;
                     reason = "That episode was not found on Trakt.";
@@ -111,7 +114,7 @@ public sealed class IdentificationService(
                 case ChoseCandidate cc:
                 {
                     var r = await ResolveAsync(cc.Candidate, cc.Season ?? parsed.Season, cc.Episode ?? (parsed.Episodes.Count > 0 ? parsed.Episodes[0] : null), ct);
-                    if (r is not null) return Finish(key, folderKey, r, null, "confirmed", remember);
+                    if (r is not null) return Finish(key, folderKey, r, null, "confirmed", remember, playLocation);
                     reason = "Season and episode are needed (and must exist on Trakt).";
                     break;
                 }
@@ -151,7 +154,7 @@ public sealed class IdentificationService(
         return null;
     }
 
-    private IdentificationOutcome Finish(string key, string folderKey, Resolved r, double? confidence, string source, bool remember)
+    private IdentificationOutcome Finish(string key, string folderKey, Resolved r, double? confidence, string source, bool remember, string? location = null)
     {
         if (remember)
         {
@@ -159,7 +162,7 @@ public sealed class IdentificationService(
             if (r.Episode is not null && folderKey.Length > 0)
                 sequences.Remember(folderKey, r.Episode, _time.GetUtcNow());
         }
-        return new Identified(r.Identity, confidence, source);
+        return new Identified(r.Identity, confidence, source, location);
     }
 
     /// <summary>The key a file is remembered under: its full path, or for a stream its address without the query (tokens change every time).</summary>

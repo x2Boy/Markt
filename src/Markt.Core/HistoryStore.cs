@@ -13,6 +13,9 @@ public sealed record HistoryEntry(
         Title, Year, Season, Episode, EpisodeTitle, ShowTraktId);
 }
 
+/// <summary>One line of the History page: the entry to show, and how many plays of it the list holds (1 unless "show each item once" is on).</summary>
+public sealed record HistoryItem(HistoryEntry Entry, int Plays);
+
 /// <summary>The History page's data: everything that was identified, newest first (the last 500), kept on this PC.</summary>
 public sealed class HistoryStore
 {
@@ -32,6 +35,26 @@ public sealed class HistoryStore
     }
 
     public IReadOnlyList<HistoryEntry> Entries { get { lock (_lock) return _entries.ToList(); } }
+
+    /// <summary>
+    /// What the History page lists. Every play (the default), or with <paramref name="unique"/> each episode or movie once: its latest play,
+    /// at the position of that play (so playing something again moves it to the top). Nothing is deleted either way, so the choice can be
+    /// switched back and forth. <paramref name="newestFirst"/> must be in the store's order.
+    /// </summary>
+    public static IReadOnlyList<HistoryItem> Items(IEnumerable<HistoryEntry> newestFirst, bool unique)
+    {
+        if (!unique) return newestFirst.Select(e => new HistoryItem(e, 1)).ToList();
+        var order = new List<(string Kind, int Id)>();
+        var latest = new Dictionary<(string Kind, int Id), HistoryEntry>();
+        var plays = new Dictionary<(string Kind, int Id), int>();
+        foreach (var e in newestFirst)
+        {
+            var key = (e.Kind, e.TraktId);
+            if (latest.TryAdd(key, e)) order.Add(key);
+            plays[key] = plays.GetValueOrDefault(key) + 1;
+        }
+        return order.Select(k => new HistoryItem(latest[k], plays[k])).ToList();
+    }
 
     /// <summary>Adds an entry; playing the same thing again within 10 minutes only refreshes its time.</summary>
     public void RecordIdentified(MediaIdentity id, string source, DateTimeOffset at)

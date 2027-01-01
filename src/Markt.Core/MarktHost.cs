@@ -42,6 +42,11 @@ public sealed class MarktHost
     /// <summary>Everything that was identified, for the History page.</summary>
     public HistoryStore History { get; } = new();
 
+    /// <summary>Where each History item was last played from (for the Play button). Local only.</summary>
+    public PlayLinkStore PlayLinks { get; } = new();
+
+    private readonly IIdentityMemory _memory = new JsonIdentityMemory();
+
     /// <summary>Raised when pictures cannot be fetched, so the window can say so.</summary>
     public event Action<string>? ArtworkProblem;
     public event Action<string>? Log;
@@ -112,7 +117,7 @@ public sealed class MarktHost
         _coordinator.PendingChanged += () => { foreach (var p in _coordinator.TakePending()) _pending.Add(p); };
 
         Presenter = new StatusPresenter();
-        var identifier = new IdentificationService(new TraktLookup(api), new RegistryFileLocator(), new JsonIdentityMemory(),
+        var identifier = new IdentificationService(new TraktLookup(api), new RegistryFileLocator(), _memory,
             prompt, new SequenceMemory(), () => _tracking);
         _engine = new MarktEngine(new PotPlayerClient(), _coordinator, identifier);
         _manualWatch = new ManualWatchService(new TraktHistory(api), History);
@@ -149,7 +154,13 @@ public sealed class MarktHost
         _engine.Identification += rep =>
         {
             Log?.Invoke(Describe(rep.Outcome));
-            if (rep.Outcome is Identified found) History.RecordIdentified(found.Identity, found.Source, DateTimeOffset.UtcNow);
+            if (rep.Outcome is Identified found)
+            {
+                var now = DateTimeOffset.UtcNow;
+                if (found.Location is null) Log?.Invoke("Play button: PotPlayer did not tell Markt where this was played from, so it cannot be replayed from History: " + MediaLabel.Of(found.Identity));
+                PlayLinks.Record(found.Identity, found.Location, now);          // first: the History page rebuilds the moment History changes, and its Play button must already know where
+                History.RecordIdentified(found.Identity, found.Source, now);
+            }
             Presenter.OnIdentification(rep, DateTimeOffset.UtcNow);
         };
         _coordinator.Notice += n =>
@@ -187,6 +198,43 @@ public sealed class MarktHost
 
     public void ClearImageCache() => _images.Clear();
 
+    /// <summary>The History page's "Clear history": the list and the saved play locations go together.</summary>
+    public void ClearHistory()
+    {
+        History.Clear();
+        PlayLinks.Clear();
+    }
+
+    /// <summary>
+    /// Where this History item can be played from: the place it was last played from, or (for items played before Markt kept that) a file or
+    /// stream remembered by an earlier identification. Null when nothing is known.
+    /// </summary>
+    public string? PlayLocationFor(HistoryEntry entry)
+    {
+        if (PlayLinks.Get(entry.Kind, entry.TraktId) is { } known) return known;
+        var target = entry.ToIdentity().Target;
+        return _memory.All()
+            .Where(kv => kv.Value.Identity is { } i && i.Target == target && PotPlayerPlayer.CanPlay(kv.Key))
+            .OrderByDescending(kv => kv.Value.At ?? DateTimeOffset.MinValue)
+            .Select(kv => kv.Key)
+            .FirstOrDefault();
+    }
+
+    /// <summary>The History page's Play button: opens the item in PotPlayer (a stream as a stream), so it carries on where PotPlayer left it.</summary>
+    public PlayStart Play(HistoryEntry entry)
+    {
+        var result = PotPlayerPlayer.Play(PlayLocationFor(entry), Settings.PotPlayerPath);
+        Log?.Invoke(result switch   // the address itself is never logged: a stream address can hold an access token
+        {
+            PlayStart.Started => "Playing in PotPlayer (from History): " + MediaLabel.Of(entry.ToIdentity()),
+            PlayStart.FileMissing => "Could not play: the file is not there any more: " + MediaLabel.Of(entry.ToIdentity()),
+            PlayStart.PotPlayerNotFound => "Could not play: PotPlayer was not found.",
+            PlayStart.NotPlayable => "Could not play: Markt does not know where this was played from: " + MediaLabel.Of(entry.ToIdentity()),
+            _ => "Could not start PotPlayer.",
+        });
+        return result;
+    }
+
     /// <summary>The History page's "Mark as watched": records the item on Trakt now and updates its History entry.</summary>
     public async Task<ManualWatchOutcome> MarkWatchedAsync(HistoryEntry entry, CancellationToken ct = default)
     {
@@ -205,8 +253,8 @@ public sealed class MarktHost
     public bool IsWatchChecked(HistoryEntry entry) => _manualWatch.IsChecked(entry);
 
     /// <summary>Asks Trakt which History items are already watched (any device) and marks them; <paramref name="onChecked"/> runs after each item.</summary>
-    public Task RefreshWatchedFromTraktAsync(Action onChecked, CancellationToken ct = default) =>
-        _manualWatch.RefreshWatchedAsync(History.Entries.Take(100), 40, onChecked, ct);
+    public Task RefreshWatchedFromTraktAsync(Action onChecked, CancellationToken ct = default, Func<IReadOnlyList<HistoryEntry>>? shown = null) =>
+        _manualWatch.RefreshAllWatchedAsync(shown ?? (() => History.Entries.Take(100).ToList()), perPass: 40, maxPasses: 4, onChecked, ct);
 
     /// <summary>The History page's "Watched" pressed again: takes the newest watch off Trakt.</summary>
     public async Task<ManualUnwatchResult> MarkNotWatchedAsync(HistoryEntry entry, CancellationToken ct = default)

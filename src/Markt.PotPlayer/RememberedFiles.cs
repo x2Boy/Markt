@@ -36,6 +36,65 @@ public static class RememberedFiles
         @"Software\Daum\PotPlayerMini\RememberFiles",
     };
 
+    /// <summary>The registry list, plus (when PotPlayer keeps its settings in an .ini) that file's list, plus PotPlayer's saved playlist.</summary>
+    public static IReadOnlyList<RememberedEntry> ReadAll()
+    {
+        var list = new List<RememberedEntry>(ReadRegistry());
+        try
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            foreach (var dir in new[] { "PotPlayerMini64", "PotPlayerMini" })
+            {
+                var root = Path.Combine(appData, dir);
+                if (!Directory.Exists(root)) continue;
+                foreach (var ini in Directory.EnumerateFiles(root, "*.ini")) list.AddRange(ParseIni(SafeLines(ini)));
+                var pl = Path.Combine(root, "Playlist");
+                if (Directory.Exists(pl))
+                    foreach (var dpl in Directory.EnumerateFiles(pl, "*.dpl")) list.AddRange(ParsePlaylist(SafeLines(dpl)));
+            }
+        }
+        catch (Exception) { /* best effort: the registry list alone is what we had before */ }
+        return list;
+    }
+
+    private static string[] SafeLines(string path)
+    {
+        try { return File.ReadAllLines(path); } catch (Exception) { return Array.Empty<string>(); }
+    }
+
+    /// <summary>The [RememberFiles] section of PotPlayer's .ini: lines "slot=positionMs=path".</summary>
+    public static IReadOnlyList<RememberedEntry> ParseIni(IEnumerable<string> lines)
+    {
+        var list = new List<RememberedEntry>();
+        var inside = false;
+        foreach (var raw in lines)
+        {
+            var line = raw.Trim();
+            if (line.StartsWith('[')) { inside = line.Equals("[RememberFiles]", StringComparison.OrdinalIgnoreCase); continue; }
+            if (!inside) continue;
+            var eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+            if (RememberedEntry.Parse(line[..eq], line[(eq + 1)..]) is { } e) list.Add(e);
+        }
+        return list;
+    }
+
+    /// <summary>PotPlayer's saved playlist (.dpl): lines "N*file*address". Lowest priority: no position, slot = line number.</summary>
+    public static IReadOnlyList<RememberedEntry> ParsePlaylist(IEnumerable<string> lines)
+    {
+        var list = new List<RememberedEntry>();
+        foreach (var raw in lines)
+        {
+            var parts = raw.Trim().Split('*', 3);
+            if (parts.Length != 3 || !parts[1].Equals("file", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var n)) continue;
+            var path = parts[2].Trim();
+            if (path.Contains("://", StringComparison.Ordinal) || (path.Length > 2 && char.IsLetter(path[0]) && path[1] == ':'))
+                list.Add(new RememberedEntry(n, 0, path));
+        }
+        return list;
+    }
+
     public static IReadOnlyList<RememberedEntry> ReadRegistry()
     {
         var list = new List<RememberedEntry>();
@@ -67,7 +126,9 @@ public static class RememberedFiles
         var matches = entries
             .Where(e => string.Equals(NameOf(e), wanted, StringComparison.OrdinalIgnoreCase))
             .GroupBy(e => KeyOf(e), StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.OrderByDescending(e => e.Slot).First().FullPath)
+            .Select(g => g.OrderByDescending(e => e.Slot).First())
+            .OrderByDescending(e => e.Slot)            // the most recently remembered first (the best guess when several match)
+            .Select(e => e.FullPath)
             .ToList();
 
         var existing = matches.Where(exists).ToList();

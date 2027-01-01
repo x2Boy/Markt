@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.1
+- Fix: Markt could get stuck in a loop on the History page and fill the RAM (several GB). When Trakt's answer for an item could not be read (an error page, a dropped connection and similar), the page asked again at once, forever, rebuilding the whole list with posters every time. Each item is now asked about once; a failing item counts as asked, the check makes a few passes at most, and the list is rebuilt afterwards without starting another check. Rebuilds are also merged into one and are not started while Markt is closing.
+- Fix: the Play button of a stream was greyed out. (1) The page rebuilt itself a moment before the address was saved; the address is now saved first. (2) Streams with a common name (master.m3u8, index.m3u8...) match several addresses in PotPlayer's list, and Markt then saved none; it now saves the most recent one for the Play button only (never used to identify). (3) Markt now also reads PotPlayer's .ini list and its saved playlist (not only the registry) to find a stream's address. (4) The button is no longer greyed out: when no address was saved a short popup says so, and the log says so.
+
+## 0.19.0
+- History: a Play button beside "Mark as watched" opens the item in PotPlayer again, a stream as a stream (with its full address as it was last played). PotPlayer carries on from where you left it, if its "remember playback position" is on. The button is greyed out for older items until they have been played once more.
+- General: "Show each episode or movie once in History". On, every item is listed once with its latest play and moves to the top when played again (with how many times it was played); off, every play is listed as before. Nothing is deleted, so you can switch back.
+
 ## 0.18.0
 - Cloudflare relay as a connection option (Connection > Connection method > "Use my Cloudflare relay"), with a "Generate key" button and a tutorial button that opens the step-by-step guide (docs/RELAY.md). Posters also go through the relay, and the Worker caches them.
 - Automatic mode now tries: normal, then the split handshake, then your relay (only if you set one up). The check is NOT done when a video starts: the launcher helper starts a short `--probe` process after Windows starts and about every 3 hours, and Markt reads the saved result (`route.json`). Always-on mode re-checks by itself.

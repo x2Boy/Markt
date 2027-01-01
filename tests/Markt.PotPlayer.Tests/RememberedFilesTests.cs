@@ -66,4 +66,37 @@ public class RememberedFilesTests
         var r = RememberedFiles.Candidates(entries, "Show.S02E01.mkv - PotPlayer");
         Assert.Single(r);
     }
+
+    [Fact]
+    public void Several_matches_are_listed_most_recent_slot_first()
+    {
+        var entries = new[]
+        {
+            new RememberedEntry(2, 0, "https://a/x/master.m3u8?t=1"),
+            new RememberedEntry(9, 0, "https://b/y/master.m3u8?t=2"),
+            new RememberedEntry(5, 0, "https://c/z/master.m3u8?t=3"),
+        };
+        var r = RememberedFiles.Candidates(entries, "master.m3u8 - PotPlayer", _ => false);
+        Assert.Equal(new[] { "https://b/y/master.m3u8?t=2", "https://c/z/master.m3u8?t=3", "https://a/x/master.m3u8?t=1" }, r);
+    }
+
+    [Fact]
+    public void The_ini_list_is_read_from_its_RememberFiles_section_only()
+    {
+        var lines = new[] { "[Settings]", "3=5=https://no/x.mkv", "[RememberFiles]", "7=1200=https://host/a/master.m3u8?t=1", "junk", "[Other]", "8=1=https://no/y.mkv" };
+        var r = RememberedFiles.ParseIni(lines);
+        var e = Assert.Single(r);
+        Assert.Equal(7, e.Slot);
+        Assert.Equal("https://host/a/master.m3u8?t=1", e.FullPath);
+    }
+
+    [Fact]
+    public void The_saved_playlist_gives_stream_addresses()
+    {
+        var lines = new[] { "DAUMPLAYLIST", "playname=1", "1*file*https://host/s/master.m3u8?t=9", "1*title*Show", "2*file*D:\\v\\a.mkv", "3*file*notapath" };
+        var r = RememberedFiles.ParsePlaylist(lines);
+        Assert.Equal(2, r.Count);
+        var found = RememberedFiles.Candidates(r, "master.m3u8 - PotPlayer", _ => false);
+        Assert.Equal(new[] { "https://host/s/master.m3u8?t=9" }, found);
+    }
 }

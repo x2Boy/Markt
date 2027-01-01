@@ -376,6 +376,11 @@
                                                 Glyph="&#xE8BB;">
                                     <ToggleSwitch x:Name="CloseToTrayToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
                                 </ctl:SettingRow>
+                                <ctl:SettingRow Header="Show each episode or movie once in History"
+                                                Description="On: every episode or movie appears once, with its latest play, and moves to the top when you play it again. Off: every play is listed with the time you played it. Nothing is deleted either way, so you can switch back at any time."
+                                                Glyph="&#xE8FD;">
+                                    <ToggleSwitch x:Name="UniqueHistoryToggle" OnContent="On" OffContent="Off" Toggled="Notifications_Toggled" />
+                                </ctl:SettingRow>
                                 <ctl:SettingRow Header="Theme"
                                                 Description="Follow the Windows setting, or always use the light or the dark look."
                                                 Glyph="&#xE790;">

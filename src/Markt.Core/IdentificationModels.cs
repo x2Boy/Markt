@@ -27,7 +27,7 @@ public interface IFileLocator { IReadOnlyList<string> Candidates(string? windowT
 public sealed class RegistryFileLocator : IFileLocator
 {
     public IReadOnlyList<string> Candidates(string? windowTitle) =>
-        RememberedFiles.Candidates(RememberedFiles.ReadRegistry(), windowTitle);
+        RememberedFiles.Candidates(RememberedFiles.ReadAll(), windowTitle);
 }
 
 public sealed record MemoryEntry(MediaIdentity? Identity, bool Ignored, DateTimeOffset? At = null);
@@ -125,6 +125,8 @@ public sealed record Cancelled : PromptResult;
 public interface IPrompt { Task<PromptResult> AskAsync(ConfirmationRequest request, CancellationToken ct); }
 
 public abstract record IdentificationOutcome;
-public sealed record Identified(MediaIdentity Identity, double? Confidence, string Source) : IdentificationOutcome;
+/// <summary><paramref name="Location"/> is the full path or the full stream address (query included) of what was playing, when it is known.
+/// It is only used by the History page's Play button and never sent anywhere.</summary>
+public sealed record Identified(MediaIdentity Identity, double? Confidence, string Source, string? Location = null) : IdentificationOutcome;
 public sealed record Skipped(SkipReason Reason) : IdentificationOutcome;
 public sealed record Unidentified(string Reason) : IdentificationOutcome;

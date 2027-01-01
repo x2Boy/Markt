@@ -15,7 +15,21 @@ public sealed partial class HistoryRow : UserControl
     /// <summary>Raised when "Mark as watched" is pressed.</summary>
     public event Action? MarkWatchedClicked;
 
+    /// <summary>Raised when "Play" is pressed.</summary>
+    public event Action? PlayClicked;
+
     public HistoryRow() => InitializeComponent();
+
+    private void PlayButton_Click(object sender, RoutedEventArgs e) => PlayClicked?.Invoke();
+
+    /// <summary>The Play button is shown for every item; it is greyed out (with the reason) when Markt does not know where the item was played from.</summary>
+    public void SetPlayable(bool known)
+    {
+        PlayButton.IsEnabled = true;     // never greyed out: when the address is not known the click explains why
+        ToolTipService.SetToolTip(PlayButton, known
+            ? "Open it in PotPlayer again. PotPlayer carries on from where you left it."
+            : "Markt has not saved where this was played from. Click for details.");
+    }
 
     private void WatchedButton_Click(object sender, RoutedEventArgs e) => MarkWatchedClicked?.Invoke();
 

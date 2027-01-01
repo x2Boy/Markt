@@ -49,13 +49,36 @@ public sealed class ManualWatchService(ITraktHistory history, HistoryStore store
                 if (store.IsWatched(entry)) { }
                 else if (await history.IsWatchedAsync(entry.ToIdentity().Target, ct) == true) store.SetStatus(entry, HistoryStatus.Watched);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or TraktApiException or NotSignedInException or ReauthenticationRequiredException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            catch (Exception)
             {
-                if (ct.IsCancellationRequested) return;
+                // Whatever went wrong (no connection, a sign-in problem, an error page instead of Trakt's answer), this item counts as asked: the
+                // button works and pressing it tells the truth. Leaving it "unchecked" would make the History page ask again at once, for ever.
             }
             Checked(entry);
             onChecked();
         }
+    }
+
+    /// <summary>
+    /// Runs <see cref="RefreshWatchedAsync"/> pass after pass over what the page shows now, until nothing is left to ask, a pass makes no
+    /// progress, the passes given are used up, or the token is cancelled. Returns how many items were asked about. It can never go round
+    /// for ever: the History page used to look again after every pass and start another while anything was unchecked.
+    /// </summary>
+    public async Task<int> RefreshAllWatchedAsync(Func<IReadOnlyList<HistoryEntry>> shown, int perPass, int maxPasses, Action onChecked, CancellationToken ct)
+    {
+        var total = 0;
+        for (var pass = 0; pass < maxPasses && !ct.IsCancellationRequested; pass++)
+        {
+            var entries = shown();
+            var before = entries.Where(e => !IsChecked(e)).Select(e => (e.Kind, e.TraktId)).Distinct().Count();
+            if (before == 0) break;
+            await RefreshWatchedAsync(entries, perPass, onChecked, ct);
+            var after = entries.Where(e => !IsChecked(e)).Select(e => (e.Kind, e.TraktId)).Distinct().Count();
+            if (after >= before) break;                                  // no progress (cancelled, or nothing could be asked): stop here
+            total += before - after;
+        }
+        return total;
     }
 
     public async Task<ManualWatchOutcome> MarkWatchedAsync(HistoryEntry entry, CancellationToken ct)
